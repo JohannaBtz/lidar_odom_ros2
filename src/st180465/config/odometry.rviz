@@ -1,0 +1,27 @@
+Visualization Manager:
+  Global Options:
+    Fixed Frame: odom
+  Displays:
+    - Class: rviz_default_plugins/TF
+      Name: TF
+      Enabled: true
+      Marker Scale: 1.0
+    - Class: rviz_default_plugins/PointCloud2
+      Name: LiDAR Cloud
+      Enabled: true
+      Topic:
+        Value: /cloud
+      Color Transformer: Intensity
+      Style: Points
+      Size (Pixels): 1
+    - Class: rviz_default_plugins/Path
+      Name: Trajectory
+      Enabled: true
+      Topic:
+        Value: /trajectory
+      Color:
+        R: 1.0
+        G: 0.3
+        B: 0.0
+        A: 1.0
+      Line Width: 0.05

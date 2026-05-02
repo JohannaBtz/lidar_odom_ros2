@@ -1,0 +1,32 @@
+odometry_node:
+  ros__parameters:
+    # Topics
+    input_topic: "/ouster/points"
+
+    # Preprocessing
+    min_range: 0.0
+    max_range: 50.0
+    intensity_threshold: 50.0
+    voxel_leaf_size: 0.1
+
+    # KD-Tree
+    min_leaf_size: 5
+
+    # Normal estimation
+    normal_k_neighbors: 10
+
+    # ICP
+    icp_max_iterations: 20
+    icp_max_correspondence_dist: 2.0
+    icp_convergence_translation: 1.0e-4
+    icp_convergence_rotation: 1.0e-5
+    icp_normal_angle_threshold_deg: 45.0
+    icp_outlier_dist_threshold: 2.0   # multiplier on median dist
+
+    # Frames
+    odom_frame: "odom"
+    cloud_frame: "os_lidar"   # must match Ouster driver's frame_id
+    
+    # Output
+    dump_to_file: false
+    dump_path: "./estimate.txt"

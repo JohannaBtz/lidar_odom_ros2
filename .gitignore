@@ -1,0 +1,51 @@
+# VS Code
+.vscode/*
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Build output
+build/
+out/
+cmake-build-*/
+
+# Install
+install/
+
+# Logging
+log/
+
+# Data
+data/
+
+# Compiled artifacts
+*.o
+*.obj
+*.a
+*.so
+*.dll
+*.exe
+*.lib
+*.pdb
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+install_manifest.txt
+
+# IDE
+.vs/
+.idea/
+*.user
+*.suo
+
+# Package managers
+.conan/
+vcpkg_installed/
+
+# Odometry output
+estimate.txt
+
+

@@ -1,0 +1,14 @@
+{
+    "cmake.sourceDirectory": "/home/johanna/ros2_ws/build/turtlesim/turtlesim__py",
+    "python.autoComplete.extraPaths": [
+        "/home/johanna/ros2_ws/install/turtlesim/lib/python3.12/site-packages",
+        "/opt/ros/jazzy/lib/python3.12/site-packages"
+    ],
+    "python.analysis.extraPaths": [
+        "/home/johanna/ros2_ws/install/turtlesim/lib/python3.12/site-packages",
+        "/opt/ros/jazzy/lib/python3.12/site-packages"
+    ],
+    "C_Cpp.default.compilerPath": "/usr/bin/g++-13",
+    "ros.distro": "jazzy",
+    "C_Cpp.errorSquiggles": "disabled"
+}
