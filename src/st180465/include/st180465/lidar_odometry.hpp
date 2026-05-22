@@ -5,32 +5,44 @@
 #include <Eigen/Eigenvalues>
 #include <vector>
 
-
-
 // ------------------------------------------------------------------
 // LidarOdometry
 // ------------------------------------------------------------------
 
+struct LidarOdometryConfig {
+    int    min_leaf_size                  = 14;
+    // Normal estimation
+    int    normal_k_neighbors             = 10;
+    // ICP
+    int    icp_max_iterations             = 20;
+    double icp_max_correspondence_dist    = 2.0;
+    double icp_convergence_translation    = 1.0e-4;
+    double icp_convergence_rotation       = 1.0e-5;
+    double icp_normal_angle_threshold_deg = 45.0;
+    double icp_outlier_dist_threshold     = 2.0;
+};
+
 class LidarOdometry {
 public:
-    LidarOdometry(int min_leaf_size)
-    : min_leaf_size_(min_leaf_size),
+    explicit LidarOdometry(const LidarOdometryConfig & cfg = {})
+    : cfg_(cfg),
       pose_(Eigen::Isometry3d::Identity()),
       initialized_(false)
     {}
+
     Eigen::Isometry3d registerScan(const PointCloud & cloud);
     Eigen::Isometry3d getPose() const { return pose_; }
 
 private:
-    KDTree computeTreeAndNormals(const PointCloud & cloud);
+    KDTree            computeTreeAndNormals(const PointCloud & cloud);
     Eigen::Isometry3d icpPointToPlane(const PointCloud & source,
                                       const PointCloud & target,
-                                      const KDTree & target_tree);
+                                      const KDTree     & target_tree);
 
-    Eigen::Isometry3d pose_;
-    PointCloud prev_cloud_;
-    Normals prev_normals_;
-    KDTree prev_tree_;
-    bool initialized_ = false;
-    int min_leaf_size_ = 10;
+    LidarOdometryConfig cfg_;
+    Eigen::Isometry3d   pose_;
+    PointCloud          prev_cloud_;
+    Normals             prev_normals_;
+    KDTree              prev_tree_;
+    bool                initialized_ = false;
 };

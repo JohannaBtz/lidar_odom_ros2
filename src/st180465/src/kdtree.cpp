@@ -22,7 +22,6 @@ void KDTree::build(const PointCloud & cloud, int min_leaf_size)
 
 int KDTree::buildRecursive(std::vector<int> & indices, int depth)
 {
-    // TODO:
     // 1. compute μ = mean of points[indices]
     Eigen::Vector3f mu = Eigen::Vector3f::Zero();
     for (int idx : indices) {

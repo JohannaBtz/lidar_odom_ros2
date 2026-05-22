@@ -4,13 +4,18 @@
 #include <numeric>
 #include <chrono>
 
+struct Correspondence {
+    Eigen::Matrix<double,6,1> J;
+    double residual;
+};
+
 // ---- Step 1: computeTreeAndNormals --------------------------------
 // Build KDTree using maximum-spread split (PCA at each node).
 // Leaf normals = smallest eigenvector of Σ at that leaf.
 KDTree LidarOdometry::computeTreeAndNormals(const PointCloud & cloud)
 {
     KDTree result;
-    result.build(cloud, min_leaf_size_);
+    result.build(cloud, cfg_.min_leaf_size);
     return result;
 }
 
@@ -64,22 +69,27 @@ Eigen::Isometry3d LidarOdometry::registerScan(const PointCloud & cloud)
 Eigen::Isometry3d LidarOdometry::icpPointToPlane(
     const PointCloud & source,
     const PointCloud & target,
-    const KDTree & target_tree)   // normals come from tree leaves
+    const KDTree & target_tree)   
 {
-    const int    max_iterations     = 20;
-    const float  max_dist_sq        = 1.0f * 1.0f;   // 1 m
-    const float  max_normal_angle   = 45.0f * M_PI / 180.0f;
+    const float  max_normal_angle   = cfg_.icp_normal_angle_threshold_deg;
     const double convergence_thresh = 1e-6;
 
     // accumulated transform (starts at identity each call)
     Eigen::Isometry3d T = Eigen::Isometry3d::Identity();
-    auto t_start = std::chrono::steady_clock::now();
-    for (int iter = 0; iter < max_iterations; ++iter) {
+    
+    for (int iter = 0; iter < cfg_.icp_max_iterations; ++iter) {
+        auto t_start = std::chrono::steady_clock::now();
         // 6x6 system: A * x = b,  x = [t, r] (translation first)
         Eigen::Matrix<double, 6, 6> A = Eigen::Matrix<double, 6, 6>::Zero();
         Eigen::Matrix<double, 6, 1> b = Eigen::Matrix<double, 6, 1>::Zero();
         int num_correspondences = 0;
+        int num_rej_correspondences = 0;
 
+        // store correspondences
+        std::vector<Correspondence> corrs;
+        corrs.reserve(source.size());
+
+        // --- Pass 1: collect all valid correspondences and residuals ---
         for (const auto & raw_pt : source) {
             // --- apply current estimate to source point ---
             Eigen::Vector3d pt_d  = raw_pt.head<3>().cast<double>();
@@ -88,25 +98,10 @@ Eigen::Isometry3d LidarOdometry::icpPointToPlane(
 
             // --- nearest neighbour in target tree ---
             float dist_sq;
-            int nn_idx = target_tree.nearestNeighbour(pt_f, dist_sq);
-            if (nn_idx < 0) continue;
-
-            // --- distance rejection ---
-            if (dist_sq > max_dist_sq) continue;
-
-            // --- get normal from the leaf node that answered the query ---
-            // We re-query to get the node; simpler: expose normal via a
-            // second nearestNeighbour overload that also returns normal.
-            // For now retrieve it via a helper (see note below).
             Eigen::Vector3f normal_f;
-            target_tree.nearestNeighbourWithNormal(pt_f, dist_sq, normal_f);
+            int nn_idx = target_tree.nearestNeighbourWithNormal(pt_f, dist_sq, normal_f);
+            if (nn_idx < 0 || dist_sq > cfg_.icp_max_correspondence_dist * cfg_.icp_max_correspondence_dist) continue;
             Eigen::Vector3d n = normal_f.cast<double>();
-
-            // --- normal angle rejection ---
-            // source point's approximate normal: use same tree on source side
-            // (simpler: just reject if normal faces away from query direction)
-            Eigen::Vector3d diff = (target[nn_idx].head<3>().cast<double>() - pt_transformed);
-            if (std::abs(diff.normalized().dot(n)) < std::cos(max_normal_angle)) continue;
 
             // --- point-to-plane error: e = n^T (p_s - p_t) ---
             Eigen::Vector3d p_t = target[nn_idx].head<3>().cast<double>();
@@ -119,12 +114,34 @@ Eigen::Isometry3d LidarOdometry::icpPointToPlane(
             Eigen::Matrix<double, 6, 1> J;
             J << n, cross;
 
-            A += J * J.transpose();
-            b -= J * residual;
             num_correspondences++;
+
+            corrs.push_back({J, residual});
         }
 
-        if (num_correspondences < 6) {
+        // --- Compute median absolute residual ---
+        std::vector<double> abs_residuals;
+        abs_residuals.reserve(corrs.size());
+        for (const auto& c : corrs) abs_residuals.push_back(std::abs(c.residual));
+        std::nth_element(abs_residuals.begin(),
+                        abs_residuals.begin() + abs_residuals.size()/2,
+                        abs_residuals.end());
+        double median = abs_residuals[abs_residuals.size()/2];
+        double threshold = cfg_.icp_outlier_dist_threshold * std::max(median, 0.01); // your 2.0 multiplier
+
+        // --- Pass 2: build linear system, rejecting outliers ---
+        for (const auto& c : corrs) {
+            if (std::abs(c.residual) > threshold){
+                num_rej_correspondences++;
+                continue;
+
+            } 
+            A += c.J * c.J.transpose();
+            b -= c.J * c.residual;
+        }
+
+        int valid_for_solve = num_correspondences - num_rej_correspondences;
+        if (valid_for_solve < 6) {
             std::cout << "[ICP] iter " << iter
                       << ": too few correspondences (" << num_correspondences << ")\n";
             break;
@@ -149,12 +166,19 @@ Eigen::Isometry3d LidarOdometry::icpPointToPlane(
         double ms = std::chrono::duration<double, std::milli>(t_end - t_start).count();
         
         // --- convergence check ---
-        double update_norm = x.norm();
+        double t_norm = t_upd.norm();  // metres
+        double r_norm = r_upd.norm();  // radians
+
         std::cout << "[ICP] iter " << iter
-                  << "  corr=" << num_correspondences
-                  << "  |dx|=" << update_norm 
+                  << "  corr = " << num_correspondences
+                  << "  rej corr = " << num_rej_correspondences
+                  << "  |dt|=" << t_norm
+                  << "  |dr|=" << r_norm << "rad"
                   << "  took " << ms << " ms\n";
-        if (update_norm < convergence_thresh) break;
+        
+        if (t_norm < cfg_.icp_convergence_translation &&
+            r_norm < cfg_.icp_convergence_rotation)
+            break;
     }
 
     return T;
