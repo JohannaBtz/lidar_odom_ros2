@@ -123,3 +123,14 @@ float minRange(const sensor_msgs::msg::PointCloud2 & msg){
     }
     return min_range;
 }
+
+bool isNewKeyframe(const Eigen::Isometry3d& current_pose,
+                   const Eigen::Isometry3d& last_kf_pose)
+{
+    double trans = (current_pose.translation() - last_kf_pose.translation()).norm();
+
+    Eigen::Matrix3d R = current_pose.linear() * last_kf_pose.linear().transpose();
+    double rot = Eigen::AngleAxisd(R).angle();
+
+    return trans > 1.0 || rot > 0.2; // tune these
+}

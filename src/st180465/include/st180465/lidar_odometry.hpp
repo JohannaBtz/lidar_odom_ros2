@@ -26,12 +26,12 @@ class LidarOdometry {
 public:
     explicit LidarOdometry(const LidarOdometryConfig & cfg = {})
     : cfg_(cfg),
-      pose_(Eigen::Isometry3d::Identity()),
+      current_pose_(Eigen::Isometry3d::Identity()),
       initialized_(false)
     {}
 
     Eigen::Isometry3d registerScan(const PointCloud & cloud);
-    Eigen::Isometry3d getPose() const { return pose_; }
+    Eigen::Isometry3d getPose() const { return current_pose_; }
 
 private:
     KDTree            computeTreeAndNormals(const PointCloud & cloud);
@@ -40,9 +40,9 @@ private:
                                       const KDTree     & target_tree);
 
     LidarOdometryConfig cfg_;
-    Eigen::Isometry3d   pose_;
-    PointCloud          prev_cloud_;
-    Normals             prev_normals_;
-    KDTree              prev_tree_;
+    Eigen::Isometry3d   last_keyframe_pose_;
+    Eigen::Isometry3d   current_pose_;
+    PointCloud          keyframe_cloud_;
+    KDTree              keyframe_tree_;
     bool                initialized_ = false;
 };

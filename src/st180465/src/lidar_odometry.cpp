@@ -32,33 +32,38 @@ Eigen::Isometry3d LidarOdometry::registerScan(const PointCloud & cloud)
         std::cout << "[KDTree] Built with " << tree.nodeCount()
                 << " nodes for cloud of " << cloud.size() << " pts in "
                 << ms << " ms\n";
-        prev_cloud_   = cloud;
-        prev_tree_    = std::move(tree);
-        initialized_  = true;
-        return pose_;
+
+        keyframe_cloud_ = cloud;
+        keyframe_tree_  = std::move(tree);
+        initialized_    = true;
+        return current_pose_;
     }
 
-    Eigen::Isometry3d delta = icpPointToPlane(
-        cloud, prev_cloud_, prev_tree_);
+    Eigen::Isometry3d delta = icpPointToPlane(cloud, keyframe_cloud_, keyframe_tree_);
 
-    pose_ = pose_ * delta;
+    current_pose_ = current_pose_ * delta;
+    
+    if (isNewKeyframe(current_pose_, last_keyframe_pose_)){
+        std::cout << "[Register Scan] New keyframe detected.\n";
 
-    auto t_start = std::chrono::steady_clock::now();
-    auto tree = computeTreeAndNormals(cloud);
-    auto t_end = std::chrono::steady_clock::now();
+        keyframe_cloud_ = cloud;
 
-    double ms = std::chrono::duration<double, std::milli>(t_end - t_start).count();
-    std::cout << "[KDTree] Built with " << tree.nodeCount()
-            << " nodes for cloud of " << cloud.size() << " pts in "
-            << ms << " ms\n";
-    prev_cloud_   = cloud;
-    prev_tree_    = std::move(tree);
+        auto t_start = std::chrono::steady_clock::now();
+        auto keyframe_tree_ = computeTreeAndNormals(keyframe_cloud_);
+        auto t_end = std::chrono::steady_clock::now();
 
-    return pose_;
+        double ms = std::chrono::duration<double, std::milli>(t_end - t_start).count();
+        std::cout << "[KDTree] Built with " << keyframe_tree_.nodeCount()
+                << " nodes for cloud of " << cloud.size() << " pts in "
+                << ms << " ms\n";
+
+        last_keyframe_pose_ = current_pose_;
+    }
+    
+    return current_pose_;
 }
 
 // ---- Step 4: icpPointToPlane -------------------------------------
-// To be implemented after KDTree is working
     // for max_iterations:
     //   1. for each source point: nearestNeighbour() in target_tree
     //   2. reject correspondences (distance/angle threshold)

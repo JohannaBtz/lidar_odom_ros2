@@ -1,5 +1,6 @@
 #pragma once
 #include <Eigen/Core>
+#include <Eigen/Eigenvalues>
 #include <vector>
 #include <sensor_msgs/point_cloud2_iterator.hpp>
 #include <sensor_msgs/msg/point_cloud2.hpp>
@@ -14,5 +15,6 @@ PointCloud voxelDownSample(const PointCloud & cloud, float leaf_size);
 float maxRange(const sensor_msgs::msg::PointCloud2 & msg);
 float minRange(const sensor_msgs::msg::PointCloud2 & msg);
 int getNumberOfNans(const PointCloud & cloud);
+bool isNewKeyframe(const Eigen::Isometry3d& current_pose, const Eigen::Isometry3d& last_kf_pose);
 
 
