@@ -43,7 +43,7 @@ Eigen::Isometry3d LidarOdometry::registerScan(const PointCloud & cloud)
 
     Eigen::Isometry3d delta = icpPointToPlane(cloud, keyframe_cloud_, keyframe_tree_);
 
-    current_pose_ = current_pose_ * delta;
+    current_pose_ = delta * current_pose_;
     
     if (isNewKeyframe(current_pose_, last_keyframe_pose_,
                       cfg_.keyframe_translation_threshold,

@@ -10,18 +10,22 @@ odometry_node:
     voxel_leaf_size: 0.1
 
     # KD-Tree
-    min_leaf_size: 14
+    min_leaf_size: 20
 
     # Normal estimation
     normal_k_neighbors: 10
 
     # ICP
-    icp_max_iterations: 20
+    icp_max_iterations: 5
     icp_max_correspondence_dist: 0.3
     icp_convergence_translation: 1.0e-4
     icp_convergence_rotation: 1.0e-5
     icp_normal_angle_threshold_deg: 45.0 # not used
     icp_outlier_dist_threshold: 2.0 # median multiplier
+
+    # Keyframe selection
+    keyframe_translation_threshold: 0.05 # in meters, reduced from 0.
+    keyframe_rotation_threshold_deg: 5.0
 
     # Frames
     odom_frame: "odom"

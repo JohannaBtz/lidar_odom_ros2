@@ -23,7 +23,7 @@ public:
     intensity_thresh_ = this->declare_parameter("intensity_threshold",   0.0);
     voxel_leaf_size_  = this->declare_parameter("voxel_leaf_size",       0.3);
     odom_frame_       = this->declare_parameter("odom_frame",            std::string("odom"));
-    cloud_frame_      = this->declare_parameter("cloud_frame",           std::string("os_sensor"));
+    cloud_frame_      = this->declare_parameter("cloud_frame",           std::string("os_lidar"));
     dump_to_file_     = this->declare_parameter("dump_to_file",          true);
     dump_path_        = this->declare_parameter("dump_path",             std::string("./estimate.txt"));
 
@@ -39,7 +39,7 @@ public:
     cfg.icp_convergence_rotation       = this->declare_parameter("icp_convergence_rotation",         1.0e-5);
     cfg.icp_normal_angle_threshold_deg = this->declare_parameter("icp_normal_angle_threshold_deg",   45.0);
     cfg.icp_outlier_dist_threshold     = this->declare_parameter("icp_outlier_dist_threshold",       2.0);
-    cfg.keyframe_translation_threshold = this->declare_parameter("keyframe_translation_threshold", 0.5);
+    cfg.keyframe_translation_threshold = this->declare_parameter("keyframe_translation_threshold", 0.05);
     cfg.keyframe_rotation_threshold_deg = this->declare_parameter("keyframe_rotation_threshold_deg", 5.0);
 
     lidar_odometry_ = LidarOdometry(cfg);

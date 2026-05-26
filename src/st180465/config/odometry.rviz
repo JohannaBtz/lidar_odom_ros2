@@ -29,6 +29,7 @@ Visualization Manager:
       Name: LiDAR Cloud
       Topic:
         Value: /cloud
+        Reliability Policy: Best Effort
       Value: true
   Enabled: true
   Global Options:
