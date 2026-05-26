@@ -7,6 +7,7 @@ find_package(sensor_msgs REQUIRED)
 find_package(Eigen3 REQUIRED)
 find_package(tf2_eigen REQUIRED)
 find_package(nav_msgs REQUIRED)
+find_package(OpenMP REQUIRED)
 
 # Core library
 add_library(lidar_odometry_core
@@ -20,7 +21,8 @@ target_include_directories(lidar_odometry_core PUBLIC
 
 target_link_libraries(lidar_odometry_core
   Eigen3::Eigen
-  ${sensor_msgs_TARGETS})
+  ${sensor_msgs_TARGETS}
+  OpenMP::OpenMP_CXX)
 
 # ROS2 node
 add_executable(odometry_node src/odometry_node.cpp)

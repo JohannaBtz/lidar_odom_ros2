@@ -90,34 +90,47 @@ Eigen::Isometry3d LidarOdometry::icpPointToPlane(
         corrs.reserve(source.size());
 
         // --- Pass 1: collect all valid correspondences and residuals ---
-        for (const auto & raw_pt : source) {
-            // --- apply current estimate to source point ---
-            Eigen::Vector3d pt_d  = raw_pt.head<3>().cast<double>();
-            Eigen::Vector3d pt_transformed = T * pt_d;
-            Eigen::Vector3f pt_f  = pt_transformed.cast<float>();
+        const int n_threads = omp_get_max_threads();
+        std::vector<std::vector<Correspondence>> thread_corrs(n_threads);
 
-            // --- nearest neighbour in target tree ---
-            float dist_sq;
-            Eigen::Vector3f normal_f;
-            int nn_idx = target_tree.nearestNeighbourWithNormal(pt_f, dist_sq, normal_f);
-            if (nn_idx < 0 || dist_sq > cfg_.icp_max_correspondence_dist * cfg_.icp_max_correspondence_dist) continue;
-            Eigen::Vector3d n = normal_f.cast<double>();
+        #pragma omp parallel
+        {
+            const int tid = omp_get_thread_num();
+            thread_corrs[tid].reserve(source.size() / n_threads + 1);
 
-            // --- point-to-plane error: e = n^T (p_s - p_t) ---
-            Eigen::Vector3d p_t = target[nn_idx].head<3>().cast<double>();
-            double residual = n.dot(pt_transformed - p_t);
+            #pragma omp for nowait schedule(dynamic, 64)
+            for (int i = 0; i < static_cast<int>(source.size()); ++i) {
+                const auto& raw_pt = source[i];
 
-            // --- build row of the linear system ---
-            // Jacobian of point-to-plane wrt [tx, ty, tz, rx, ry, rz]:
-            // J = [n^T,  (pt_transformed × n)^T]
-            Eigen::Vector3d cross = pt_transformed.cross(n);
-            Eigen::Matrix<double, 6, 1> J;
-            J << n, cross;
+                Eigen::Vector3d pt_d         = raw_pt.head<3>().cast<double>();
+                Eigen::Vector3d pt_transformed = T * pt_d;
+                Eigen::Vector3f pt_f         = pt_transformed.cast<float>();
 
-            num_correspondences++;
+                float dist_sq;
+                Eigen::Vector3f normal_f;
+                int nn_idx = target_tree.nearestNeighbourWithNormal(pt_f, dist_sq, normal_f);
+                if (nn_idx < 0 || dist_sq > cfg_.icp_max_correspondence_dist *
+                                            cfg_.icp_max_correspondence_dist) continue;
 
-            corrs.push_back({J, residual});
+                Eigen::Vector3d n    = normal_f.cast<double>();
+                Eigen::Vector3d p_t  = target[nn_idx].head<3>().cast<double>();
+                double residual      = n.dot(pt_transformed - p_t);
+                Eigen::Vector3d cross = pt_transformed.cross(n);
+
+                Eigen::Matrix<double, 6, 1> J;
+                J << n, cross;
+
+                num_correspondences++;
+
+                thread_corrs[tid].push_back({J, residual});
+            }
         }
+
+        // Merge – single allocation, no lock contention
+        for (auto& tc : thread_corrs)
+            corrs.insert(corrs.end(),
+                 std::make_move_iterator(tc.begin()),
+                 std::make_move_iterator(tc.end()));
 
         // --- Compute median absolute residual ---
         std::vector<double> abs_residuals;
