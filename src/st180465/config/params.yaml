@@ -29,5 +29,8 @@ odometry_node:
     use_sim_time: true
     
     # Output
-    dump_to_file: false
+    dump_to_file: true
     dump_path: "./estimate.txt"
+
+    # rviz
+    ground_truth_path: ./data/dataset1/optimized_traj.txt

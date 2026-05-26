@@ -1,27 +1,68 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+  - Class: rviz_common/Views
+    Name: Views
 Visualization Manager:
-  Global Options:
-    Fixed Frame: odom
+  Class: ""
   Displays:
-    - Class: rviz_default_plugins/TF
-      Name: TF
+    - Class: rviz_default_plugins/Grid
       Enabled: true
-      Marker Scale: 1.0
-    - Class: rviz_default_plugins/PointCloud2
-      Name: LiDAR Cloud
-      Enabled: true
-      Topic:
-        Value: /cloud
-      Color Transformer: Intensity
-      Style: Points
-      Size (Pixels): 1
+      Name: Grid
+      Value: true
     - Class: rviz_default_plugins/Path
-      Name: Trajectory
+      Color: 255; 0; 0
       Enabled: true
+      Name: Estimated Trajectory
       Topic:
         Value: /trajectory
-      Color:
-        R: 1.0
-        G: 0.3
-        B: 0.0
-        A: 1.0
-      Line Width: 0.05
+      Value: true
+    - Class: rviz_default_plugins/Path
+      Color: 0; 255; 0
+      Enabled: true
+      Name: Ground Truth
+      Topic:
+        Value: /ground_truth
+      Value: true
+    - Class: rviz_default_plugins/PointCloud2
+      Enabled: true
+      Name: LiDAR Cloud
+      Topic:
+        Value: /cloud
+      Value: true
+  Enabled: true
+  Global Options:
+    Background Color: 48; 48; 48
+    Fixed Frame: odom
+    Frame Rate: 30
+  Name: root
+  Tools:
+    - Class: rviz_default_plugins/Interact
+      Hide Inactive Objects: true
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Select
+    - Class: rviz_default_plugins/FocusCamera
+    - Class: rviz_default_plugins/Measure
+      Line color: 128; 128; 0
+    - Class: rviz_default_plugins/SetInitialPose
+      Topic:
+        Value: /initialpose
+    - Class: rviz_default_plugins/SetGoal
+      Topic:
+        Value: /goal_pose
+    - Class: rviz_default_plugins/PublishPoint
+      Single click: true
+      Topic:
+        Value: /clicked_point
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 50
+      Name: Current View
+      Pitch: 0.785398
+      Yaw: 0.785398
+Window Geometry:
+  Displays:
+    collapsed: false
+  Height: 900
+  Width: 1280

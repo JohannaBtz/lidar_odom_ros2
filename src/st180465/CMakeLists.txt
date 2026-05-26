@@ -32,8 +32,10 @@ target_link_libraries(odometry_node
 install(TARGETS odometry_node
   DESTINATION lib/${PROJECT_NAME})
 
-install(DIRECTORY launch config rviz
+install(DIRECTORY launch config
   DESTINATION share/${PROJECT_NAME})
+
+install(PROGRAMS scripts/rviz2_clean.sh DESTINATION lib/${PROJECT_NAME})
 
 ament_target_dependencies(odometry_node
   rclcpp

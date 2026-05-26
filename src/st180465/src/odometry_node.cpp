@@ -6,6 +6,7 @@
 #include <tf2_ros/transform_broadcaster.h>
 #include <tf2_eigen/tf2_eigen.hpp>
 #include <fstream>
+#include <sstream>        // ← ADD
 #include <iomanip>
 
 #include "st180465/point_cloud_utils.hpp"
@@ -26,6 +27,9 @@ public:
     dump_to_file_     = this->declare_parameter("dump_to_file",          true);
     dump_path_        = this->declare_parameter("dump_path",             std::string("./estimate.txt"));
 
+    // ↓ ADD
+    gt_path_          = this->declare_parameter("ground_truth_path",     std::string(""));
+
     LidarOdometryConfig cfg;
     cfg.min_leaf_size                  = this->declare_parameter("min_leaf_size",                    14);
     cfg.normal_k_neighbors             = this->declare_parameter("normal_k_neighbors",               10);
@@ -43,16 +47,25 @@ public:
       if (!dump_file_.is_open()) {
         RCLCPP_WARN(this->get_logger(), "Could not open dump file: %s", dump_path_.c_str());
         dump_to_file_ = false;
+      } else {
+        dump_file_ << "# timestamp x y z qx qy qz qw\n";
       }
     }
 
     tf_broadcaster_ = std::make_unique<tf2_ros::TransformBroadcaster>(*this);
 
-    path_pub_ = this->create_publisher<nav_msgs::msg::Path>("/trajectory", 10);
-    cloud_pub_ = this->create_publisher<sensor_msgs::msg::PointCloud2>("/cloud", 10);
+    path_pub_    = this->create_publisher<nav_msgs::msg::Path>("/trajectory",    10);
+    cloud_pub_   = this->create_publisher<sensor_msgs::msg::PointCloud2>("/cloud", 10);
+    gt_path_pub_ = this->create_publisher<nav_msgs::msg::Path>("/ground_truth",  10); // ← ADD
+
+    // ↓ ADD — load ground truth file once at startup
+    if (!gt_path_.empty()) {
+      loadGroundTruth(gt_path_);
+    }
 
     sub_ = this->create_subscription<sensor_msgs::msg::PointCloud2>(
-      "/ouster/points", rclcpp::SensorDataQoS(),
+  "/ouster/points",
+  rclcpp::QoS(rclcpp::KeepLast(10)).best_effort(),
       [this](const sensor_msgs::msg::PointCloud2::SharedPtr msg) {
         processCloud(*msg);
       });
@@ -60,9 +73,47 @@ public:
 
   ~OdometryNode()
   {
-    if (dump_file_.is_open()) {
-      dump_file_.close();
+    if (dump_file_.is_open()) dump_file_.close();
+  }
+
+  // ↓ ADD — parse file into gt_path_ member
+  void loadGroundTruth(const std::string & file_path)
+  {
+    std::ifstream file(file_path);
+    if (!file.is_open()) {
+      RCLCPP_WARN(this->get_logger(), "Cannot open ground truth file: %s", file_path.c_str());
+      return;
     }
+
+    gt_nav_path_.header.frame_id = odom_frame_;
+
+    std::string line;
+    while (std::getline(file, line)) {
+      if (line.empty() || line[0] == '#') continue;
+
+      std::istringstream ss(line);
+      double ts, x, y, z, qx, qy, qz, qw;
+      if (!(ss >> ts >> x >> y >> z >> qx >> qy >> qz >> qw)) {
+        RCLCPP_WARN(this->get_logger(), "Skipping malformed line: %s", line.c_str());
+        continue;
+      }
+
+      geometry_msgs::msg::PoseStamped pose;
+      pose.header.frame_id    = odom_frame_;
+      pose.header.stamp       = rclcpp::Time(static_cast<int64_t>(ts * 1e9));
+      pose.pose.position.x    = x;
+      pose.pose.position.y    = y;
+      pose.pose.position.z    = z;
+      pose.pose.orientation.x = qx;
+      pose.pose.orientation.y = qy;
+      pose.pose.orientation.z = qz;
+      pose.pose.orientation.w = qw;
+
+      gt_nav_path_.poses.push_back(pose);
+    }
+
+    RCLCPP_INFO(this->get_logger(), "Loaded %zu ground truth poses from %s",
+                gt_nav_path_.poses.size(), file_path.c_str());
   }
 
   void processCloud(const sensor_msgs::msg::PointCloud2 & msg)
@@ -81,7 +132,7 @@ public:
     tf_msg.header.frame_id = odom_frame_;
     tf_msg.child_frame_id  = cloud_frame_;
     tf_msg = tf2::eigenToTransform(pose);
-    tf_msg.header.stamp    = stamp;       // eigenToTransform doesn't fill stamp/frames
+    tf_msg.header.stamp    = stamp;
     tf_msg.header.frame_id = odom_frame_;
     tf_msg.child_frame_id  = cloud_frame_;
     tf_broadcaster_->sendTransform(tf_msg);
@@ -90,7 +141,7 @@ public:
     if (dump_to_file_ && dump_file_.is_open()) {
       Eigen::Vector3d    t = pose.translation();
       Eigen::Quaterniond q(pose.rotation());
-      dump_file_ << std::fixed << std::setprecision(9)
+      dump_file_ << std::fixed << std::setprecision(6)
                  << stamp.seconds()  << " "
                  << t.x() << " " << t.y() << " " << t.z() << " "
                  << q.x() << " " << q.y() << " " << q.z() << " " << q.w()
@@ -103,7 +154,7 @@ public:
     cloud_msg.header.frame_id = cloud_frame_;
     cloud_pub_->publish(cloud_msg);
 
-    // --- trajectory path ---
+    // --- estimated trajectory ---
     geometry_msgs::msg::PoseStamped pose_stamped;
     pose_stamped.header.stamp    = stamp;
     pose_stamped.header.frame_id = odom_frame_;
@@ -120,22 +171,29 @@ public:
     path_.header = pose_stamped.header;
     path_.poses.push_back(pose_stamped);
     path_pub_->publish(path_);
+
+    // ↓ ADD — republish ground truth on every scan so RViz always sees it
+    if (!gt_nav_path_.poses.empty()) {
+      gt_nav_path_.header.stamp = stamp;
+      gt_path_pub_->publish(gt_nav_path_);
+    }
   }
 
 private:
   rclcpp::Subscription<sensor_msgs::msg::PointCloud2>::SharedPtr sub_;
   rclcpp::Publisher<sensor_msgs::msg::PointCloud2>::SharedPtr    cloud_pub_;
   rclcpp::Publisher<nav_msgs::msg::Path>::SharedPtr              path_pub_;
+  rclcpp::Publisher<nav_msgs::msg::Path>::SharedPtr              gt_path_pub_; // ← ADD
   std::unique_ptr<tf2_ros::TransformBroadcaster>                 tf_broadcaster_;
 
   double min_range_, max_range_, intensity_thresh_, voxel_leaf_size_;
-  int    min_leaf_size_;
-  std::string odom_frame_, cloud_frame_, dump_path_;
+  std::string odom_frame_, cloud_frame_, dump_path_, gt_path_; // ← ADD gt_path_
   bool   dump_to_file_;
 
-  std::ofstream   dump_file_;
-  nav_msgs::msg::Path path_;
-  LidarOdometry   lidar_odometry_;
+  std::ofstream        dump_file_;
+  nav_msgs::msg::Path  path_;
+  nav_msgs::msg::Path  gt_nav_path_; // ← ADD
+  LidarOdometry        lidar_odometry_;
 };
 
 int main(int argc, char * argv[])
