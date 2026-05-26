@@ -30,6 +30,6 @@ public:
 private:
     int buildRecursive(std::vector<int> & indices, int depth);
     std::vector<KDNode> nodes_;
-    const PointCloud * cloud_ = nullptr;
+    PointCloud cloud_;
     int min_leaf_size_ = 10;
 };

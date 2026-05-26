@@ -45,4 +45,6 @@ private:
     PointCloud          keyframe_cloud_;
     KDTree              keyframe_tree_;
     bool                initialized_ = false;
+    int                 keyframes_ = 0;
+    int                 nr_point_clouds_ = 0;
 };

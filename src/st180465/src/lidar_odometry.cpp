@@ -23,6 +23,8 @@ KDTree LidarOdometry::computeTreeAndNormals(const PointCloud & cloud)
 // ---- Step 3: registerScan ----------------------------------------
 Eigen::Isometry3d LidarOdometry::registerScan(const PointCloud & cloud)
 {
+    nr_point_clouds_++;
+
     if (!initialized_) {
         auto t_start = std::chrono::steady_clock::now();
         auto tree = computeTreeAndNormals(cloud);
@@ -44,7 +46,9 @@ Eigen::Isometry3d LidarOdometry::registerScan(const PointCloud & cloud)
     current_pose_ = current_pose_ * delta;
     
     if (isNewKeyframe(current_pose_, last_keyframe_pose_)){
-        std::cout << "[Register Scan] New keyframe detected.\n";
+        keyframes_++;
+
+        std::cout << "[Register Scan] New keyframe detected. " << keyframes_ << "/" << nr_point_clouds_ << " are keyframes.\n";
 
         keyframe_cloud_ = cloud;
 
@@ -113,7 +117,10 @@ Eigen::Isometry3d LidarOdometry::icpPointToPlane(
 
                 float dist_sq;
                 Eigen::Vector3f normal_f;
+                
                 int nn_idx = target_tree.nearestNeighbourWithNormal(pt_f, dist_sq, normal_f);
+                assert(nn_idx >= 0);
+                assert(nn_idx < target.size());
                 if (nn_idx < 0 || dist_sq > cfg_.icp_max_correspondence_dist *
                                             cfg_.icp_max_correspondence_dist) continue;
 

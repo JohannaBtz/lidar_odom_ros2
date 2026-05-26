@@ -13,7 +13,7 @@
 //   4. Recurse on left/right subsets
 void KDTree::build(const PointCloud & cloud, int min_leaf_size)
 {
-    cloud_ = &cloud;
+    cloud_ = cloud;
     min_leaf_size_ = min_leaf_size;
     std::vector<int> indices(cloud.size());
     std::iota(indices.begin(), indices.end(), 0);
@@ -25,14 +25,14 @@ int KDTree::buildRecursive(std::vector<int> & indices, int depth)
     // 1. compute μ = mean of points[indices]
     Eigen::Vector3f mu = Eigen::Vector3f::Zero();
     for (int idx : indices) {
-        mu += (*cloud_)[idx].head<3>();
+        mu += (cloud_)[idx].head<3>();
     }
     mu /= static_cast<float>(indices.size());
 
     // 2. compute Σ = covariance matrix
     Eigen::Matrix3f sigma = Eigen::Matrix3f::Zero();
     for (int idx : indices) {
-        Eigen::Vector3f d = (*cloud_)[idx].head<3>() - mu;
+        Eigen::Vector3f d = (cloud_)[idx].head<3>() - mu;
         sigma += d * d.transpose();
     }
     sigma /= static_cast<float>(indices.size());
@@ -50,7 +50,7 @@ int KDTree::buildRecursive(std::vector<int> & indices, int depth)
     // 5. partition indices by sign of (pt - μ).dot(split_dir)
     std::vector<int> left_indices, right_indices;
     for (int idx : indices) {
-        float signed_dist = ((*cloud_)[idx].head<3>() - mu).dot(split_dir);
+        float signed_dist = ((cloud_)[idx].head<3>() - mu).dot(split_dir);
         if (signed_dist > 0) {
             right_indices.push_back(idx);
         } else {
@@ -100,7 +100,7 @@ int KDTree::nearestNeighbourWithNormal(const Eigen::Vector3f & query,
 
         if (node.left == -1) {
             for (int idx : node.indices) {
-                float d = ((*cloud_)[idx].head<3>() - query).squaredNorm();
+                float d = ((cloud_)[idx].head<3>() - query).squaredNorm();
                 if (d < dist_sq) {
                     dist_sq  = d;
                     best_idx = idx;
@@ -136,7 +136,7 @@ int KDTree::nearestNeighbour(const Eigen::Vector3f & query,
         // --- leaf: check all points ---
         if (node.left == -1) {
             for (int idx : node.indices) {
-                float d = ((*cloud_)[idx].head<3>() - query).squaredNorm();
+                float d = ((cloud_)[idx].head<3>() - query).squaredNorm();
                 if (d < dist_sq) {
                     dist_sq  = d;
                     best_idx = idx;
