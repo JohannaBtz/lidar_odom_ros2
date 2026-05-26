@@ -45,7 +45,9 @@ Eigen::Isometry3d LidarOdometry::registerScan(const PointCloud & cloud)
 
     current_pose_ = current_pose_ * delta;
     
-    if (isNewKeyframe(current_pose_, last_keyframe_pose_)){
+    if (isNewKeyframe(current_pose_, last_keyframe_pose_,
+                      cfg_.keyframe_translation_threshold,
+                      cfg_.keyframe_rotation_threshold_deg)){
         keyframes_++;
 
         std::cout << "[Register Scan] New keyframe detected. " << keyframes_ << "/" << nr_point_clouds_ << " are keyframes.\n";
@@ -53,7 +55,7 @@ Eigen::Isometry3d LidarOdometry::registerScan(const PointCloud & cloud)
         keyframe_cloud_ = cloud;
 
         auto t_start = std::chrono::steady_clock::now();
-        auto keyframe_tree_ = computeTreeAndNormals(keyframe_cloud_);
+        keyframe_tree_ = computeTreeAndNormals(keyframe_cloud_);
         auto t_end = std::chrono::steady_clock::now();
 
         double ms = std::chrono::duration<double, std::milli>(t_end - t_start).count();
@@ -119,9 +121,10 @@ Eigen::Isometry3d LidarOdometry::icpPointToPlane(
                 Eigen::Vector3f normal_f;
                 
                 int nn_idx = target_tree.nearestNeighbourWithNormal(pt_f, dist_sq, normal_f);
-                assert(nn_idx >= 0);
-                assert(nn_idx < target.size());
-                if (nn_idx < 0 || dist_sq > cfg_.icp_max_correspondence_dist *
+                if (nn_idx < 0 || nn_idx >= static_cast<int>(target.size())) {
+                    continue;
+                }
+                if (dist_sq > cfg_.icp_max_correspondence_dist *
                                             cfg_.icp_max_correspondence_dist) continue;
 
                 Eigen::Vector3d n    = normal_f.cast<double>();
@@ -145,6 +148,11 @@ Eigen::Isometry3d LidarOdometry::icpPointToPlane(
                  std::make_move_iterator(tc.end()));
 
         // --- Compute median absolute residual ---
+        if (corrs.empty()) {
+            std::cout << "[ICP] no valid correspondences found\n";
+            break;
+        }
+
         std::vector<double> abs_residuals;
         abs_residuals.reserve(corrs.size());
         for (const auto& c : corrs) abs_residuals.push_back(std::abs(c.residual));

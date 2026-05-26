@@ -39,6 +39,8 @@ public:
     cfg.icp_convergence_rotation       = this->declare_parameter("icp_convergence_rotation",         1.0e-5);
     cfg.icp_normal_angle_threshold_deg = this->declare_parameter("icp_normal_angle_threshold_deg",   45.0);
     cfg.icp_outlier_dist_threshold     = this->declare_parameter("icp_outlier_dist_threshold",       2.0);
+    cfg.keyframe_translation_threshold = this->declare_parameter("keyframe_translation_threshold", 0.5);
+    cfg.keyframe_rotation_threshold_deg = this->declare_parameter("keyframe_rotation_threshold_deg", 5.0);
 
     lidar_odometry_ = LidarOdometry(cfg);
 
@@ -119,9 +121,20 @@ public:
   void processCloud(const sensor_msgs::msg::PointCloud2 & msg)
   {
     PointCloud cloud = parsePointCloud2(msg);
+    if (cloud.empty()) {
+      RCLCPP_WARN(this->get_logger(), "Received empty or invalid point cloud");
+      return;
+    }
+
     cloud = filterByRange(cloud, min_range_, max_range_);
     cloud = filterByIntensity(cloud, intensity_thresh_);
     cloud = voxelDownSample(cloud, static_cast<float>(voxel_leaf_size_));
+
+    if (cloud.empty()) {
+      RCLCPP_WARN(this->get_logger(), "Filtered point cloud is empty after preprocessing");
+      return;
+    }
+
     Eigen::Isometry3d pose = lidar_odometry_.registerScan(cloud);
 
     rclcpp::Time stamp = msg.header.stamp;

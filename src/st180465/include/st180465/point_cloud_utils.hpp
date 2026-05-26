@@ -15,6 +15,9 @@ PointCloud voxelDownSample(const PointCloud & cloud, float leaf_size);
 float maxRange(const sensor_msgs::msg::PointCloud2 & msg);
 float minRange(const sensor_msgs::msg::PointCloud2 & msg);
 int getNumberOfNans(const PointCloud & cloud);
-bool isNewKeyframe(const Eigen::Isometry3d& current_pose, const Eigen::Isometry3d& last_kf_pose);
+bool isNewKeyframe(const Eigen::Isometry3d& current_pose,
+                    const Eigen::Isometry3d& last_kf_pose,
+                    double trans_threshold = 0.5,
+                    double rot_threshold_deg = 5.0);
 
 

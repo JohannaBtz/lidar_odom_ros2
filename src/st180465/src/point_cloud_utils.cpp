@@ -1,20 +1,47 @@
 #include "st180465/point_cloud_utils.hpp"
 #include <sensor_msgs/point_cloud2_iterator.hpp>
 #include <sensor_msgs/msg/point_cloud2.hpp>
+#include <iostream>
+#include <fstream>
+#include <unordered_map>
+#include <algorithm>
+#include <string>
+#include <cmath>
 
-
+static bool hasField(const sensor_msgs::msg::PointCloud2 & msg,
+                     const std::string & field_name)
+{
+    for (const auto & field : msg.fields) {
+        if (field.name == field_name) {
+            return true;
+        }
+    }
+    return false;
+}
 
 PointCloud parsePointCloud2(const sensor_msgs::msg::PointCloud2 & msg)
 {
     PointCloud cloud;
 
+    if (!hasField(msg, "x") || !hasField(msg, "y") || !hasField(msg, "z")) {
+        return cloud;
+    }
+
+    const bool has_intensity = hasField(msg, "intensity");
+
     sensor_msgs::PointCloud2ConstIterator<float> ix(msg, "x");
     sensor_msgs::PointCloud2ConstIterator<float> iy(msg, "y");
     sensor_msgs::PointCloud2ConstIterator<float> iz(msg, "z");
-    sensor_msgs::PointCloud2ConstIterator<float> ii(msg, "intensity");
 
-    for (; ix != ix.end(); ++ix, ++iy, ++iz, ++ii) {
-        cloud.emplace_back(*ix, *iy, *iz, *ii);
+    if (has_intensity) {
+        sensor_msgs::PointCloud2ConstIterator<float> ii(msg, "intensity");
+        for (; ix != ix.end(); ++ix, ++iy, ++iz, ++ii) {
+            cloud.emplace_back(*ix, *iy, *iz, *ii);
+        }
+    } else {
+        for (; ix != ix.end(); ++ix, ++iy, ++iz) {
+            cloud.emplace_back(*ix, *iy, *iz, 0.0f);
+        }
     }
     return cloud;
 }
@@ -125,12 +152,26 @@ float minRange(const sensor_msgs::msg::PointCloud2 & msg){
 }
 
 bool isNewKeyframe(const Eigen::Isometry3d& current_pose,
-                   const Eigen::Isometry3d& last_kf_pose)
+                    const Eigen::Isometry3d& last_kf_pose,
+                    double trans_threshold,
+                    double rot_threshold_deg)
 {
     double trans = (current_pose.translation() - last_kf_pose.translation()).norm();
 
     Eigen::Matrix3d R = current_pose.linear() * last_kf_pose.linear().transpose();
     double rot = Eigen::AngleAxisd(R).angle();
 
-    return trans > 1.0 || rot > 0.2; // tune these
+    double rot_deg = rot * 180.0 / M_PI;
+
+    // ---- append to CSV ----
+    static std::ofstream file("kf_metrics.csv", std::ios::app);
+
+    if (file.tellp() == 0) { // write header once
+        file << "trans,rot,trans_threshold,rot_threshold_deg\n";
+    }
+
+    file << trans << "," << rot_deg << "," << trans_threshold << "," << rot_threshold_deg << "\n";
+
+    double rot_threshold = rot_threshold_deg * M_PI / 180.0;
+    return trans > trans_threshold || rot > rot_threshold;
 }

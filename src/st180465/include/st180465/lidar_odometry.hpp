@@ -15,11 +15,13 @@ struct LidarOdometryConfig {
     int    normal_k_neighbors             = 10;
     // ICP
     int    icp_max_iterations             = 20;
-    double icp_max_correspondence_dist    = 2.0;
-    double icp_convergence_translation    = 1.0e-4;
-    double icp_convergence_rotation       = 1.0e-5;
-    double icp_normal_angle_threshold_deg = 45.0;
-    double icp_outlier_dist_threshold     = 2.0;
+    double icp_max_correspondence_dist       = 2.0;
+    double icp_convergence_translation       = 1.0e-4;
+    double icp_convergence_rotation          = 1.0e-5;
+    double icp_normal_angle_threshold_deg    = 45.0;
+    double icp_outlier_dist_threshold        = 2.0;
+    double keyframe_translation_threshold    = 0.5;   // meters
+    double keyframe_rotation_threshold_deg   = 5.0;   // degrees
 };
 
 class LidarOdometry {
