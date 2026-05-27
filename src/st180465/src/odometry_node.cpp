@@ -63,7 +63,10 @@ public:
     tf_broadcaster_ = std::make_unique<tf2_ros::TransformBroadcaster>(*this);
 
     // TF listener/buffer to allow checking availability of transforms
-    tf_buffer_ = std::make_shared<tf2_ros::Buffer>(this->get_clock());
+    tf_buffer_ = std::make_shared<tf2_ros::Buffer>(
+        this->get_clock(),
+        tf2::durationFromSec(30.0)  // default is only 10s
+    );
     tf_listener_ = std::make_shared<tf2_ros::TransformListener>(*tf_buffer_, this);
 
     path_pub_    = this->create_publisher<nav_msgs::msg::Path>("/trajectory",    10);
@@ -186,7 +189,7 @@ public:
 
     // --- republish cloud in cloud_frame ---
     sensor_msgs::msg::PointCloud2 cloud_msg = msg;
-    cloud_msg.header.stamp    = stamp;
+    cloud_msg.header.stamp    = stamp - rclcpp::Duration::from_seconds(0.05);;
     cloud_msg.header.frame_id = cloud_frame_;
     
     RCLCPP_DEBUG(this->get_logger(), "Publishing cloud: %zu points in frame '%s' at time %d.%09d",
@@ -196,7 +199,7 @@ public:
 
     // --- estimated trajectory ---
     geometry_msgs::msg::PoseStamped pose_stamped;
-    pose_stamped.header.stamp    = stamp;
+    pose_stamped.header.stamp    = stamp - rclcpp::Duration::from_seconds(0.05);;
     pose_stamped.header.frame_id = odom_frame_;
     Eigen::Vector3d    t = pose.translation();
     Eigen::Quaterniond q(pose.rotation());
