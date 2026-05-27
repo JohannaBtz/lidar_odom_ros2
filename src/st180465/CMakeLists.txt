@@ -4,6 +4,7 @@ project(st180465)
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(sensor_msgs REQUIRED)
+find_package(visualization_msgs REQUIRED)
 find_package(Eigen3 REQUIRED)
 find_package(tf2_eigen REQUIRED)
 find_package(nav_msgs REQUIRED)
@@ -44,6 +45,7 @@ ament_target_dependencies(odometry_node
   sensor_msgs
   geometry_msgs
   nav_msgs
+  visualization_msgs
   tf2_ros
   tf2_eigen
 )

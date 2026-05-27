@@ -21,9 +21,10 @@ KDTree LidarOdometry::computeTreeAndNormals(const PointCloud & cloud)
 
 
 // ---- Step 3: registerScan ----------------------------------------
-Eigen::Isometry3d LidarOdometry::registerScan(const PointCloud & cloud)
+RegistrationResult LidarOdometry::registerScan(const PointCloud & cloud)
 {
     nr_point_clouds_++;
+    RegistrationResult result;
 
     if (!initialized_) {
         auto t_start = std::chrono::steady_clock::now();
@@ -38,16 +39,21 @@ Eigen::Isometry3d LidarOdometry::registerScan(const PointCloud & cloud)
         keyframe_cloud_ = cloud;
         keyframe_tree_  = std::move(tree);
         initialized_    = true;
-        return current_pose_;
+        result.pose     = current_pose_;
+        result.new_keyframe = false;
+        last_keyframe_pose_ = current_pose_;
+        return result;
     }
 
     Eigen::Isometry3d delta = icpPointToPlane(cloud, keyframe_cloud_, keyframe_tree_);
 
     current_pose_ = delta * current_pose_;
-    
+    result.pose = current_pose_;
+
     if (isNewKeyframe(current_pose_, last_keyframe_pose_,
                       cfg_.keyframe_translation_threshold,
                       cfg_.keyframe_rotation_threshold_deg)){
+        result.new_keyframe = true;
         keyframes_++;
 
         std::cout << "[Register Scan] New keyframe detected. " << keyframes_ << "/" << nr_point_clouds_ << " are keyframes.\n";
@@ -64,9 +70,11 @@ Eigen::Isometry3d LidarOdometry::registerScan(const PointCloud & cloud)
                 << ms << " ms\n";
 
         last_keyframe_pose_ = current_pose_;
+    } else {
+        result.new_keyframe = false;
     }
     
-    return current_pose_;
+    return result;
 }
 
 // ---- Step 4: icpPointToPlane -------------------------------------

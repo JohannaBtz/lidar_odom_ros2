@@ -24,6 +24,11 @@ struct LidarOdometryConfig {
     double keyframe_rotation_threshold_deg   = 5.0;   // degrees
 };
 
+struct RegistrationResult {
+    Eigen::Isometry3d pose;
+    bool new_keyframe = false;
+};
+
 class LidarOdometry {
 public:
     explicit LidarOdometry(const LidarOdometryConfig & cfg = {})
@@ -32,7 +37,7 @@ public:
       initialized_(false)
     {}
 
-    Eigen::Isometry3d registerScan(const PointCloud & cloud);
+    RegistrationResult registerScan(const PointCloud & cloud);
     Eigen::Isometry3d getPose() const { return current_pose_; }
 
 private:

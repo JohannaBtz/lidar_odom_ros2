@@ -1,8 +1,11 @@
 #include <rclcpp/rclcpp.hpp>
 #include <sensor_msgs/msg/point_cloud2.hpp>
 #include <geometry_msgs/msg/transform_stamped.hpp>
+#include <geometry_msgs/msg/point.hpp>
 #include <nav_msgs/msg/path.hpp>
 #include <geometry_msgs/msg/pose_stamped.hpp>
+#include <visualization_msgs/msg/marker.hpp>
+#include <visualization_msgs/msg/marker_array.hpp>
 #include <tf2_ros/transform_broadcaster.h>
 #include <tf2_ros/buffer.h>
 #include <tf2_ros/transform_listener.h>
@@ -67,7 +70,8 @@ public:
     // Match subscriber QoS for cloud publisher to ensure reliable delivery
     cloud_pub_   = this->create_publisher<sensor_msgs::msg::PointCloud2>("/cloud", 
                                               rclcpp::QoS(rclcpp::KeepLast(10)).best_effort());
-    gt_path_pub_ = this->create_publisher<nav_msgs::msg::Path>("/ground_truth",  10); // ← ADD
+    gt_path_pub_ = this->create_publisher<nav_msgs::msg::Path>("/ground_truth",  10);
+    keyframe_marker_pub_ = this->create_publisher<visualization_msgs::msg::MarkerArray>("/keyframe_markers", 10);
 
     // ↓ ADD — load ground truth file once at startup
     if (!gt_path_.empty()) {
@@ -147,7 +151,8 @@ public:
     }
 
     auto t_icp_start = std::chrono::steady_clock::now();
-    Eigen::Isometry3d pose = lidar_odometry_.registerScan(cloud);
+    auto result = lidar_odometry_.registerScan(cloud);
+    Eigen::Isometry3d pose = result.pose;
     auto t_icp_end = std::chrono::steady_clock::now();
     
     double icp_ms = std::chrono::duration<double, std::milli>(t_icp_end - t_icp_start).count();
@@ -208,6 +213,44 @@ public:
     RCLCPP_DEBUG(this->get_logger(), "Publishing trajectory with %zu poses", path_.poses.size());
     path_pub_->publish(path_);
 
+    if (result.new_keyframe) {
+      visualization_msgs::msg::Marker marker;
+      marker.header.frame_id = odom_frame_;
+      marker.header.stamp = stamp;
+      marker.ns = "keyframes";
+      marker.id = static_cast<int>(keyframe_markers_.markers.size());
+      marker.type = visualization_msgs::msg::Marker::LINE_LIST;
+      marker.action = visualization_msgs::msg::Marker::ADD;
+      marker.pose.orientation.w = 1.0;
+      marker.scale.x = 0.02;
+      marker.color.r = 1.0f;
+      marker.color.g = 0.5f;
+      marker.color.b = 0.0f;
+      marker.color.a = 1.0f;
+      marker.lifetime = rclcpp::Duration(0, 0);
+
+      geometry_msgs::msg::Point center = pose_stamped.pose.position;
+      const double size = 0.015;
+
+      geometry_msgs::msg::Point p1;
+      geometry_msgs::msg::Point p2;
+
+      p1 = center; p2 = center; p1.x += size; p2.x -= size;
+      marker.points.push_back(p1);
+      marker.points.push_back(p2);
+
+      p1 = center; p2 = center; p1.y += size; p2.y -= size;
+      marker.points.push_back(p1);
+      marker.points.push_back(p2);
+
+      p1 = center; p2 = center; p1.z += size; p2.z -= size;
+      marker.points.push_back(p1);
+      marker.points.push_back(p2);
+
+      keyframe_markers_.markers.push_back(marker);
+      keyframe_marker_pub_->publish(keyframe_markers_);
+    }
+
     // ↓ ADD — republish ground truth on every scan so RViz always sees it
     if (!gt_nav_path_.poses.empty()) {
       gt_nav_path_.header.stamp = stamp;
@@ -224,7 +267,8 @@ private:
   rclcpp::Subscription<sensor_msgs::msg::PointCloud2>::SharedPtr sub_;
   rclcpp::Publisher<sensor_msgs::msg::PointCloud2>::SharedPtr    cloud_pub_;
   rclcpp::Publisher<nav_msgs::msg::Path>::SharedPtr              path_pub_;
-  rclcpp::Publisher<nav_msgs::msg::Path>::SharedPtr              gt_path_pub_; // ← ADD
+  rclcpp::Publisher<nav_msgs::msg::Path>::SharedPtr              gt_path_pub_;
+  rclcpp::Publisher<visualization_msgs::msg::MarkerArray>::SharedPtr keyframe_marker_pub_;
   std::unique_ptr<tf2_ros::TransformBroadcaster>                 tf_broadcaster_;
   std::shared_ptr<tf2_ros::Buffer>                               tf_buffer_;
   std::shared_ptr<tf2_ros::TransformListener>                    tf_listener_;
@@ -235,7 +279,8 @@ private:
 
   std::ofstream        dump_file_;
   nav_msgs::msg::Path  path_;
-  nav_msgs::msg::Path  gt_nav_path_; // ← ADD
+  nav_msgs::msg::Path  gt_nav_path_;
+  visualization_msgs::msg::MarkerArray keyframe_markers_;
   LidarOdometry        lidar_odometry_;
 };
 

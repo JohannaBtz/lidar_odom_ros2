@@ -31,6 +31,12 @@ Visualization Manager:
         Value: /cloud
         Reliability Policy: Best Effort
       Value: true
+    - Class: rviz_default_plugins/MarkerArray
+      Enabled: true
+      Name: Keyframe Markers
+      Topic:
+        Value: /keyframe_markers
+      Value: true
   Enabled: true
   Global Options:
     Background Color: 48; 48; 48
