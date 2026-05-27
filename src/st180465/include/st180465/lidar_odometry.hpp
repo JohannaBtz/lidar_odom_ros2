@@ -22,11 +22,21 @@ struct LidarOdometryConfig {
     double icp_outlier_dist_threshold        = 2.0;
     double keyframe_translation_threshold    = 0.5;   // meters
     double keyframe_rotation_threshold_deg   = 5.0;   // degrees
+    // Keyframe quality thresholds
+    int    min_keyframe_correspondences      = 20;
+    double max_keyframe_residual             = 0.5;
 };
 
 struct RegistrationResult {
     Eigen::Isometry3d pose;
     bool new_keyframe = false;
+};
+
+struct ICPResult {
+    Eigen::Isometry3d transform;
+    int num_correspondences;
+    double mean_residual;
+    bool converged;
 };
 
 class LidarOdometry {
@@ -42,7 +52,7 @@ public:
 
 private:
     KDTree            computeTreeAndNormals(const PointCloud & cloud);
-    Eigen::Isometry3d icpPointToPlane(const PointCloud & source,
+    ICPResult         icpPointToPlane(const PointCloud & source,
                                       const PointCloud & target,
                                       const KDTree     & target_tree);
 

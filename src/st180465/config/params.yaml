@@ -4,13 +4,13 @@ odometry_node:
     input_topic: "/ouster/points"
 
     # Preprocessing
-    min_range: 0.0
+    min_range: 2.5
     max_range: 25.0
-    intensity_threshold: 500.0
+    intensity_threshold: 700.0
     voxel_leaf_size: 0.05
 
     # KD-Tree
-    min_leaf_size: 20
+    min_leaf_size: 14
 
     # Normal estimation
     normal_k_neighbors: 25
@@ -24,8 +24,10 @@ odometry_node:
     icp_outlier_dist_threshold: 1.5 # median multiplier
 
     # Keyframe selection
-    keyframe_translation_threshold: 0.5 # in meters, reduced from 0.
-    keyframe_rotation_threshold_deg: 5.0
+    keyframe_translation_threshold: 0.6 # in meters, reduced from 0.
+    keyframe_rotation_threshold_deg: 1.0
+    min_keyframe_correspondences: 10000
+    max_keyframe_residual: 0.05
 
     # Frames
     odom_frame: "odom"

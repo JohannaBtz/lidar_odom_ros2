@@ -154,7 +154,12 @@ float minRange(const sensor_msgs::msg::PointCloud2 & msg){
 bool isNewKeyframe(const Eigen::Isometry3d& current_pose,
                     const Eigen::Isometry3d& last_kf_pose,
                     double trans_threshold,
-                    double rot_threshold_deg)
+                    double rot_threshold_deg,
+                    bool icp_converged,
+                    int icp_num_correspondences,
+                    double icp_mean_residual,
+                    int min_keyframe_correspondences,
+                    double max_keyframe_residual)
 {
     double trans = (current_pose.translation() - last_kf_pose.translation()).norm();
 
@@ -167,11 +172,20 @@ bool isNewKeyframe(const Eigen::Isometry3d& current_pose,
     static std::ofstream file("kf_metrics.csv", std::ios::app);
 
     if (file.tellp() == 0) { // write header once
-        file << "trans,rot,trans_threshold,rot_threshold_deg\n";
+        file << "trans,rot,trans_threshold,rot_threshold_deg,icp_converged,icp_corr,icp_mean_residual,min_corr,max_residual\n";
     }
 
-    file << trans << "," << rot_deg << "," << trans_threshold << "," << rot_threshold_deg << "\n";
+    file << trans << "," << rot_deg << "," << trans_threshold << "," << rot_threshold_deg
+         << "," << icp_converged << "," << icp_num_correspondences << "," << icp_mean_residual
+         << "," << min_keyframe_correspondences << "," << max_keyframe_residual << "\n";
 
     double rot_threshold = rot_threshold_deg * M_PI / 180.0;
-    return trans > trans_threshold || rot > rot_threshold;
+
+    bool translation_ok = trans > trans_threshold;
+    bool rotation_ok    = rot_deg > rot_threshold_deg;
+    bool quality_ok     = icp_converged
+                       && icp_num_correspondences > min_keyframe_correspondences
+                       && icp_mean_residual < max_keyframe_residual;
+
+    return (translation_ok || rotation_ok) && quality_ok;
 }

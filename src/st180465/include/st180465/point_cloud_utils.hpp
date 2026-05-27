@@ -18,6 +18,11 @@ int getNumberOfNans(const PointCloud & cloud);
 bool isNewKeyframe(const Eigen::Isometry3d& current_pose,
                     const Eigen::Isometry3d& last_kf_pose,
                     double trans_threshold = 0.5,
-                    double rot_threshold_deg = 5.0);
+                    double rot_threshold_deg = 5.0,
+                    bool icp_converged = true,
+                    int icp_num_correspondences = 0,
+                    double icp_mean_residual = 1e9,
+                    int min_keyframe_correspondences = 20,
+                    double max_keyframe_residual = 0.5);
 
 

@@ -45,14 +45,19 @@ RegistrationResult LidarOdometry::registerScan(const PointCloud & cloud)
         return result;
     }
 
-    Eigen::Isometry3d delta = icpPointToPlane(cloud, keyframe_cloud_, keyframe_tree_);
+    ICPResult icp_res = icpPointToPlane(cloud, keyframe_cloud_, keyframe_tree_);
 
-    current_pose_ = delta * current_pose_;
+    current_pose_ = icp_res.transform * current_pose_;
     result.pose = current_pose_;
 
     if (isNewKeyframe(current_pose_, last_keyframe_pose_,
                       cfg_.keyframe_translation_threshold,
-                      cfg_.keyframe_rotation_threshold_deg)){
+                      cfg_.keyframe_rotation_threshold_deg,
+                      icp_res.converged,
+                      icp_res.num_correspondences,
+                      icp_res.mean_residual,
+                      cfg_.min_keyframe_correspondences,
+                      cfg_.max_keyframe_residual)){
         result.new_keyframe = true;
         keyframes_++;
 
@@ -85,7 +90,7 @@ RegistrationResult LidarOdometry::registerScan(const PointCloud & cloud)
     //   4. solve with Eigen::LDLT → 6-DOF update [t, r]
     //   5. apply update, check convergence
 
-Eigen::Isometry3d LidarOdometry::icpPointToPlane(
+ICPResult LidarOdometry::icpPointToPlane(
     const PointCloud & source,
     const PointCloud & target,
     const KDTree & target_tree)   
@@ -95,6 +100,9 @@ Eigen::Isometry3d LidarOdometry::icpPointToPlane(
 
     // accumulated transform (starts at identity each call)
     Eigen::Isometry3d T = Eigen::Isometry3d::Identity();
+    int last_num_correspondences = 0;
+    double last_mean_residual = 0.0;
+    bool converged = false;
     
     for (int iter = 0; iter < cfg_.icp_max_iterations; ++iter) {
         auto t_start = std::chrono::steady_clock::now();
@@ -201,6 +209,18 @@ Eigen::Isometry3d LidarOdometry::icpPointToPlane(
             break;
         }
 
+        // compute mean absolute residual over accepted correspondences
+        double sum_abs = 0.0;
+        int accepted = 0;
+        for (const auto &c : corrs) {
+            if (std::abs(c.residual) <= threshold) {
+                sum_abs += std::abs(c.residual);
+                ++accepted;
+            }
+        }
+        if (accepted > 0) last_mean_residual = sum_abs / accepted;
+        last_num_correspondences = num_correspondences - num_rej_correspondences;
+
         // --- solve 6x6 system ---
         Eigen::Matrix<double, 6, 1> x = A.ldlt().solve(b);
 
@@ -231,9 +251,16 @@ Eigen::Isometry3d LidarOdometry::icpPointToPlane(
                   << "  took " << ms << " ms\n";
         
         if (t_norm < cfg_.icp_convergence_translation &&
-            r_norm < cfg_.icp_convergence_rotation)
+            r_norm < cfg_.icp_convergence_rotation) {
+            converged = true;
             break;
+        }
     }
 
-    return T;
+    ICPResult res;
+    res.transform = T;
+    res.num_correspondences = last_num_correspondences;
+    res.mean_residual = last_mean_residual;
+    res.converged = converged;
+    return res;
 }
