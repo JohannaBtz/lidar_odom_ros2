@@ -3,11 +3,29 @@
 #include <iostream>
 #include <numeric>
 #include <chrono>
+#include <sstream>
 
 struct Correspondence {
     Eigen::Matrix<double,6,1> J;
     double residual;
 };
+
+// ---- Logging helpers -----------------------------------------------
+void LidarOdometry::initializeLogging(const std::string & log_file_path)
+{
+    log_file_.open(log_file_path, std::ios::app);
+    if (!log_file_.is_open()) {
+        std::cerr << "Warning: Could not open log file: " << log_file_path << "\n";
+    }
+}
+
+void LidarOdometry::log(const std::string & message)
+{
+    if (log_file_.is_open()) {
+        log_file_ << message;
+        log_file_.flush();
+    }
+}
 
 // ---- Step 1: computeTreeAndNormals --------------------------------
 // Build KDTree using maximum-spread split (PCA at each node).
@@ -32,9 +50,11 @@ RegistrationResult LidarOdometry::registerScan(const PointCloud & cloud)
         auto t_end = std::chrono::steady_clock::now();
 
         double ms = std::chrono::duration<double, std::milli>(t_end - t_start).count();
-        std::cout << "[KDTree] Built with " << tree.nodeCount()
+        std::ostringstream oss;
+        oss << "[KDTree] Built with " << tree.nodeCount()
                 << " nodes for cloud of " << cloud.size() << " pts in "
                 << ms << " ms\n";
+        log(oss.str());
 
         keyframe_cloud_ = cloud;
         keyframe_tree_  = std::move(tree);
@@ -61,7 +81,11 @@ RegistrationResult LidarOdometry::registerScan(const PointCloud & cloud)
         result.new_keyframe = true;
         keyframes_++;
 
-        std::cout << "[Register Scan] New keyframe detected. " << keyframes_ << "/" << nr_point_clouds_ << " are keyframes.\n";
+        {
+            std::ostringstream oss;
+            oss << "[Register Scan] New keyframe detected. " << keyframes_ << "/" << nr_point_clouds_ << " are keyframes.\n";
+            log(oss.str());
+        }
 
         keyframe_cloud_ = cloud;
 
@@ -70,9 +94,13 @@ RegistrationResult LidarOdometry::registerScan(const PointCloud & cloud)
         auto t_end = std::chrono::steady_clock::now();
 
         double ms = std::chrono::duration<double, std::milli>(t_end - t_start).count();
-        std::cout << "[KDTree] Built with " << keyframe_tree_.nodeCount()
-                << " nodes for cloud of " << cloud.size() << " pts in "
-                << ms << " ms\n";
+        {
+            std::ostringstream oss;
+            oss << "[KDTree] Built with " << keyframe_tree_.nodeCount()
+                    << " nodes for cloud of " << cloud.size() << " pts in "
+                    << ms << " ms\n";
+            log(oss.str());
+        }
 
         last_keyframe_pose_ = current_pose_;
     } else {
@@ -150,7 +178,8 @@ ICPResult LidarOdometry::icpPointToPlane(
 
                 Eigen::Matrix<double, 6, 1> J;
                 J << n, cross;
-
+                
+                #pragma omp atomic
                 num_correspondences++;
 
                 thread_corrs[tid].push_back({J, residual});
@@ -165,7 +194,7 @@ ICPResult LidarOdometry::icpPointToPlane(
 
         // --- Compute median absolute residual ---
         if (corrs.empty()) {
-            std::cout << "[ICP] no valid correspondences found\n";
+            log("[ICP] no valid correspondences found\n");
             break;
         }
 
@@ -204,8 +233,10 @@ ICPResult LidarOdometry::icpPointToPlane(
 
         int valid_for_solve = num_correspondences - num_rej_correspondences;
         if (valid_for_solve < 6) {
-            std::cout << "[ICP] iter " << iter
+            std::ostringstream oss;
+            oss << "[ICP] iter " << iter
                       << ": too few correspondences (" << num_correspondences << ")\n";
+            log(oss.str());
             break;
         }
 
@@ -243,12 +274,16 @@ ICPResult LidarOdometry::icpPointToPlane(
         double t_norm = t_upd.norm();  // metres
         double r_norm = r_upd.norm();  // radians
 
-        std::cout << "[ICP] iter " << iter
-                  << "  corr = " << num_correspondences
-                  << "  rej corr = " << num_rej_correspondences
-                  << "  |dt|=" << t_norm
-                  << "  |dr|=" << r_norm << "rad"
-                  << "  took " << ms << " ms\n";
+        {
+            std::ostringstream oss;
+            oss << "[ICP] iter " << iter
+                      << "  corr = " << num_correspondences
+                      << "  rej corr = " << num_rej_correspondences
+                      << "  |dt|=" << t_norm
+                      << "  |dr|=" << r_norm << "rad"
+                      << "  took " << ms << " ms\n";
+            log(oss.str());
+        }
         
         if (t_norm < cfg_.icp_convergence_translation &&
             r_norm < cfg_.icp_convergence_rotation) {

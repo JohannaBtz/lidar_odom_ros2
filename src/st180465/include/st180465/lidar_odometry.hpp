@@ -4,6 +4,7 @@
 #include <Eigen/Core>
 #include <Eigen/Eigenvalues>
 #include <vector>
+#include <fstream>
 
 // ------------------------------------------------------------------
 // LidarOdometry
@@ -47,6 +48,7 @@ public:
       initialized_(false)
     {}
 
+    void initializeLogging(const std::string & log_file_path);
     RegistrationResult registerScan(const PointCloud & cloud);
     Eigen::Isometry3d getPose() const { return current_pose_; }
 
@@ -55,6 +57,7 @@ private:
     ICPResult         icpPointToPlane(const PointCloud & source,
                                       const PointCloud & target,
                                       const KDTree     & target_tree);
+    void              log(const std::string & message);
 
     LidarOdometryConfig cfg_;
     Eigen::Isometry3d   last_keyframe_pose_;
@@ -64,4 +67,5 @@ private:
     bool                initialized_ = false;
     int                 keyframes_ = 0;
     int                 nr_point_clouds_ = 0;
+    std::ofstream       log_file_;
 };

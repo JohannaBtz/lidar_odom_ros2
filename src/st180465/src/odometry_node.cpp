@@ -49,6 +49,7 @@ public:
     cfg.keyframe_rotation_threshold_deg = this->declare_parameter("keyframe_rotation_threshold_deg", 5.0);
 
     lidar_odometry_ = LidarOdometry(cfg);
+    lidar_odometry_.initializeLogging("icp_log.txt");
 
     if (dump_to_file_) {
       dump_file_.open(dump_path_);
@@ -146,7 +147,7 @@ public:
 
     cloud = filterByRange(cloud, min_range_, max_range_);
     cloud = filterByIntensity(cloud, intensity_thresh_);
-    cloud = voxelDownSample(cloud, static_cast<float>(voxel_leaf_size_));
+    //cloud = voxelDownSample(cloud, static_cast<float>(voxel_leaf_size_));
 
     if (cloud.empty()) {
       RCLCPP_WARN(this->get_logger(), "Filtered point cloud is empty after preprocessing");
