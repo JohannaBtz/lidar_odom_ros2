@@ -4,10 +4,13 @@
 #include <nav_msgs/msg/path.hpp>
 #include <geometry_msgs/msg/pose_stamped.hpp>
 #include <tf2_ros/transform_broadcaster.h>
+#include <tf2_ros/buffer.h>
+#include <tf2_ros/transform_listener.h>
 #include <tf2_eigen/tf2_eigen.hpp>
 #include <fstream>
 #include <sstream>        // ← ADD
 #include <iomanip>
+#include <chrono>
 
 #include "st180465/point_cloud_utils.hpp"
 #include "st180465/lidar_odometry.hpp"
@@ -56,8 +59,14 @@ public:
 
     tf_broadcaster_ = std::make_unique<tf2_ros::TransformBroadcaster>(*this);
 
+    // TF listener/buffer to allow checking availability of transforms
+    tf_buffer_ = std::make_shared<tf2_ros::Buffer>(this->get_clock());
+    tf_listener_ = std::make_shared<tf2_ros::TransformListener>(*tf_buffer_, this);
+
     path_pub_    = this->create_publisher<nav_msgs::msg::Path>("/trajectory",    10);
-    cloud_pub_   = this->create_publisher<sensor_msgs::msg::PointCloud2>("/cloud", 10);
+    // Match subscriber QoS for cloud publisher to ensure reliable delivery
+    cloud_pub_   = this->create_publisher<sensor_msgs::msg::PointCloud2>("/cloud", 
+                                              rclcpp::QoS(rclcpp::KeepLast(10)).best_effort());
     gt_path_pub_ = this->create_publisher<nav_msgs::msg::Path>("/ground_truth",  10); // ← ADD
 
     // ↓ ADD — load ground truth file once at startup
@@ -120,6 +129,8 @@ public:
 
   void processCloud(const sensor_msgs::msg::PointCloud2 & msg)
   {
+    auto t_process_start = std::chrono::steady_clock::now();
+    
     PointCloud cloud = parsePointCloud2(msg);
     if (cloud.empty()) {
       RCLCPP_WARN(this->get_logger(), "Received empty or invalid point cloud");
@@ -135,19 +146,26 @@ public:
       return;
     }
 
+    auto t_icp_start = std::chrono::steady_clock::now();
     Eigen::Isometry3d pose = lidar_odometry_.registerScan(cloud);
+    auto t_icp_end = std::chrono::steady_clock::now();
+    
+    double icp_ms = std::chrono::duration<double, std::milli>(t_icp_end - t_icp_start).count();
+    RCLCPP_DEBUG(this->get_logger(), "ICP registration took %.2f ms for %zu points",
+                 icp_ms, cloud.size());
 
     rclcpp::Time stamp = msg.header.stamp;
 
     // --- TF2 broadcast ---
-    geometry_msgs::msg::TransformStamped tf_msg;
-    tf_msg.header.stamp    = stamp;
+    // Convert Isometry3d to TransformStamped properly
+    geometry_msgs::msg::TransformStamped tf_msg = tf2::eigenToTransform(pose);
+    // Now set the correct header and frame IDs
     tf_msg.header.frame_id = odom_frame_;
     tf_msg.child_frame_id  = cloud_frame_;
-    tf_msg = tf2::eigenToTransform(pose);
-    tf_msg.header.stamp    = stamp;
-    tf_msg.header.frame_id = odom_frame_;
-    tf_msg.child_frame_id  = cloud_frame_;
+    tf_msg.header.stamp = stamp;
+    RCLCPP_DEBUG(this->get_logger(), "Broadcasting TF: %s -> %s at time %u.%09u",
+                 odom_frame_.c_str(), cloud_frame_.c_str(),
+                 tf_msg.header.stamp.sec, tf_msg.header.stamp.nanosec);
     tf_broadcaster_->sendTransform(tf_msg);
 
     // --- TUM file dump ---
@@ -165,6 +183,10 @@ public:
     sensor_msgs::msg::PointCloud2 cloud_msg = msg;
     cloud_msg.header.stamp    = stamp;
     cloud_msg.header.frame_id = cloud_frame_;
+    
+    RCLCPP_DEBUG(this->get_logger(), "Publishing cloud: %zu points in frame '%s' at time %d.%09d",
+                 cloud_msg.width * cloud_msg.height, cloud_frame_.c_str(),
+                 stamp.seconds(), stamp.nanoseconds());
     cloud_pub_->publish(cloud_msg);
 
     // --- estimated trajectory ---
@@ -183,6 +205,7 @@ public:
 
     path_.header = pose_stamped.header;
     path_.poses.push_back(pose_stamped);
+    RCLCPP_DEBUG(this->get_logger(), "Publishing trajectory with %zu poses", path_.poses.size());
     path_pub_->publish(path_);
 
     // ↓ ADD — republish ground truth on every scan so RViz always sees it
@@ -190,6 +213,11 @@ public:
       gt_nav_path_.header.stamp = stamp;
       gt_path_pub_->publish(gt_nav_path_);
     }
+    
+    // Log total processing time
+    auto t_process_end = std::chrono::steady_clock::now();
+    double total_ms = std::chrono::duration<double, std::milli>(t_process_end - t_process_start).count();
+    RCLCPP_DEBUG(this->get_logger(), "Total processing time: %.2f ms", total_ms);
   }
 
 private:
@@ -198,6 +226,8 @@ private:
   rclcpp::Publisher<nav_msgs::msg::Path>::SharedPtr              path_pub_;
   rclcpp::Publisher<nav_msgs::msg::Path>::SharedPtr              gt_path_pub_; // ← ADD
   std::unique_ptr<tf2_ros::TransformBroadcaster>                 tf_broadcaster_;
+  std::shared_ptr<tf2_ros::Buffer>                               tf_buffer_;
+  std::shared_ptr<tf2_ros::TransformListener>                    tf_listener_;
 
   double min_range_, max_range_, intensity_thresh_, voxel_leaf_size_;
   std::string odom_frame_, cloud_frame_, dump_path_, gt_path_; // ← ADD gt_path_

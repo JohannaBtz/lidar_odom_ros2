@@ -163,14 +163,27 @@ Eigen::Isometry3d LidarOdometry::icpPointToPlane(
         double threshold = cfg_.icp_outlier_dist_threshold * std::max(median, 0.01); // your 2.0 multiplier
 
         // --- Pass 2: build linear system, rejecting outliers ---
-        for (const auto& c : corrs) {
-            if (std::abs(c.residual) > threshold){
-                num_rej_correspondences++;
-                continue;
+        const int n = static_cast<int>(corrs.size());
+        std::vector<Eigen::Matrix<double,6,6>> tA(n_threads, Eigen::Matrix<double,6,6>::Zero());
+        std::vector<Eigen::Matrix<double,6,1>> tb(n_threads, Eigen::Matrix<double,6,1>::Zero());
+        std::vector<int> t_rej(n_threads, 0); // <-- per-thread rejection counter
 
-            } 
-            A += c.J * c.J.transpose();
-            b -= c.J * c.residual;
+        #pragma omp parallel for schedule(static)
+        for (int i = 0; i < n; ++i) {
+            const int tid = omp_get_thread_num();
+            if (std::abs(corrs[i].residual) > threshold) {
+                t_rej[tid]++;  // <-- no race, each thread writes its own slot
+                continue;
+            }
+            tA[tid].noalias() += corrs[i].J * corrs[i].J.transpose();
+            tb[tid].noalias() -= corrs[i].J * corrs[i].residual;
+        }
+
+        // Reduction
+        for (int t = 0; t < n_threads; ++t) {
+            A += tA[t];
+            b += tb[t];
+            num_rej_correspondences += t_rej[t]; // <-- accumulate here, sequentially
         }
 
         int valid_for_solve = num_correspondences - num_rej_correspondences;
