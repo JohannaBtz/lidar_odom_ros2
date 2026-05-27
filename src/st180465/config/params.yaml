@@ -6,14 +6,14 @@ odometry_node:
     # Preprocessing
     min_range: 0.0
     max_range: 25.0
-    intensity_threshold: 25.0
+    intensity_threshold: 500.0
     voxel_leaf_size: 0.1
 
     # KD-Tree
     min_leaf_size: 20
 
     # Normal estimation
-    normal_k_neighbors: 10
+    normal_k_neighbors: 25
 
     # ICP
     icp_max_iterations: 20
@@ -21,10 +21,10 @@ odometry_node:
     icp_convergence_translation: 0.001
     icp_convergence_rotation: 1.0e-4
     icp_normal_angle_threshold_deg: 45.0 # not used
-    icp_outlier_dist_threshold: 2.0 # median multiplier
+    icp_outlier_dist_threshold: 1.5 # median multiplier
 
     # Keyframe selection
-    keyframe_translation_threshold: 0.2 # in meters, reduced from 0.
+    keyframe_translation_threshold: 0.5 # in meters, reduced from 0.
     keyframe_rotation_threshold_deg: 5.0
 
     # Frames
