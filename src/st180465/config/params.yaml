@@ -7,7 +7,7 @@ odometry_node:
     min_range: 0.0
     max_range: 25.0
     intensity_threshold: 500.0
-    voxel_leaf_size: 0.1
+    voxel_leaf_size: 0.05
 
     # KD-Tree
     min_leaf_size: 20
