@@ -67,7 +67,7 @@ RegistrationResult LidarOdometry::registerScan(const PointCloud & cloud)
 
     ICPResult icp_res = icpPointToPlane(cloud, keyframe_cloud_, keyframe_tree_);
 
-    current_pose_ = icp_res.transform * current_pose_;
+    current_pose_ = last_keyframe_pose_ * icp_res.transform;
     result.pose = current_pose_;
 
     if (isNewKeyframe(current_pose_, last_keyframe_pose_,
