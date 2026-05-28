@@ -16,10 +16,10 @@ odometry_node:
     normal_k_neighbors: 25
 
     # ICP
-    icp_max_iterations: 20
+    icp_max_iterations: 50
     icp_max_correspondence_dist: 0.3
-    icp_convergence_translation: 5.0e-3
-    icp_convergence_rotation: 1.0e-3
+    icp_convergence_translation: 1.0e-5
+    icp_convergence_rotation: 1.0e-4
     icp_normal_angle_threshold_deg: 45.0 # not used
     icp_outlier_dist_threshold: 1.5 # median multiplier
 
