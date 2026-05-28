@@ -25,6 +25,7 @@ bool isNewKeyframe(const Eigen::Isometry3d& current_pose,
                     int min_keyframe_correspondences = 20,
                     double max_keyframe_residual = 0.5,
                     int frames_since_last_keyframe = 0,
-                    int max_frames_threshold = 15);
+                    int max_frames_threshold = 15,
+                    int cloud_id = 0);
 
 

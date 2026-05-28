@@ -37,6 +37,8 @@ struct RegistrationResult {
 struct ICPResult {
     Eigen::Isometry3d transform;
     int num_correspondences;
+    int num_rejected_correspondences = 0;
+    int iterations = 0;
     double mean_residual;
     bool converged;
 };

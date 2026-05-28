@@ -13,7 +13,7 @@ struct Correspondence {
 // ---- Logging helpers -----------------------------------------------
 void LidarOdometry::initializeLogging(const std::string & log_file_path)
 {
-    log_file_.open(log_file_path, std::ios::app);
+    log_file_.open(log_file_path, std::ios::out | std::ios::trunc);
     if (!log_file_.is_open()) {
         std::cerr << "Warning: Could not open log file: " << log_file_path << "\n";
     }
@@ -83,7 +83,8 @@ RegistrationResult LidarOdometry::registerScan(const PointCloud & cloud)
                       cfg_.min_keyframe_correspondences,
                       cfg_.max_keyframe_residual,
                       frames_since_last_keyframe_,
-                      max_frames_threshold_)) {
+                      max_frames_threshold_,
+                      nr_point_clouds_)) {
         result.new_keyframe = true;
         keyframes_++;
         frames_since_last_keyframe_ = 0;
@@ -138,16 +139,20 @@ ICPResult LidarOdometry::icpPointToPlane(
     // accumulated transform (starts at identity each call)
     Eigen::Isometry3d T = initial_guess;
     int last_num_correspondences = 0;
+    int last_num_rejected_correspondences = 0;
     double last_mean_residual = 0.0;
+    double last_t_norm = 0.0;
+    double last_r_norm = 0.0;
     bool converged = false;
-    
+    int total_iterations = 0;
+
+    auto t_total_start = std::chrono::steady_clock::now();
     for (int iter = 0; iter < cfg_.icp_max_iterations; ++iter) {
         auto t_start = std::chrono::steady_clock::now();
         // 6x6 system: A * x = b,  x = [t, r] (translation first)
         Eigen::Matrix<double, 6, 6> A = Eigen::Matrix<double, 6, 6>::Zero();
         Eigen::Matrix<double, 6, 1> b = Eigen::Matrix<double, 6, 1>::Zero();
         int num_correspondences = 0;
-        int num_rej_correspondences = 0;
 
         // store correspondences
         std::vector<Correspondence> corrs;
@@ -203,7 +208,7 @@ ICPResult LidarOdometry::icpPointToPlane(
 
         // --- Compute median absolute residual ---
         if (corrs.empty()) {
-            log("[ICP] no valid correspondences found\n");
+            total_iterations = iter + 1;
             break;
         }
 
@@ -217,49 +222,43 @@ ICPResult LidarOdometry::icpPointToPlane(
         double threshold = cfg_.icp_outlier_dist_threshold * std::max(median, 0.01); // your 2.0 multiplier
 
         // --- Pass 2: build linear system, rejecting outliers ---
-        const int n = static_cast<int>(corrs.size());
-        std::vector<Eigen::Matrix<double,6,6>> tA(n_threads, Eigen::Matrix<double,6,6>::Zero());
-        std::vector<Eigen::Matrix<double,6,1>> tb(n_threads, Eigen::Matrix<double,6,1>::Zero());
-        std::vector<int> t_rej(n_threads, 0); // <-- per-thread rejection counter
-
-        #pragma omp parallel for schedule(static)
-        for (int i = 0; i < n; ++i) {
-            const int tid = omp_get_thread_num();
-            // if (std::abs(corrs[i].residual) > threshold) {
-            //     t_rej[tid]++;  // <-- no race, each thread writes its own slot
-            //     continue;
-            // }
-            tA[tid].noalias() += corrs[i].J * corrs[i].J.transpose();
-            tb[tid].noalias() -= corrs[i].J * corrs[i].residual;
+        int accepted = 0;
+        int rejected = 0;
+        for (const auto &c : corrs) {
+            if (std::abs(c.residual) > threshold) {
+                ++rejected;
+                continue;
+            }
+            A.noalias() += c.J * c.J.transpose();
+            b.noalias() -= c.J * c.residual;
+            ++accepted;
         }
 
-        // Reduction
-        for (int t = 0; t < n_threads; ++t) {
-            A += tA[t];
-            b += tb[t];
-            //num_rej_correspondences += t_rej[t]; // <-- accumulate here, sequentially
-        }
+        last_num_correspondences = num_correspondences;
+        last_num_rejected_correspondences = rejected;
 
-        int valid_for_solve = num_correspondences - num_rej_correspondences;
-        if (valid_for_solve < 6) {
-            std::ostringstream oss;
-            oss << "[ICP] iter " << iter
-                      << ": too few correspondences (" << num_correspondences << ")\n";
-            log(oss.str());
+        if (accepted < 6) {
+            total_iterations = iter + 1;
+            if (accepted > 0) {
+                double sum_abs = 0.0;
+                for (const auto &c : corrs) {
+                    if (std::abs(c.residual) <= threshold) {
+                        sum_abs += std::abs(c.residual);
+                    }
+                }
+                last_mean_residual = sum_abs / accepted;
+            }
             break;
         }
 
         // compute mean absolute residual over accepted correspondences
         double sum_abs = 0.0;
-        int accepted = 0;
         for (const auto &c : corrs) {
             if (std::abs(c.residual) <= threshold) {
                 sum_abs += std::abs(c.residual);
-                ++accepted;
             }
         }
         if (accepted > 0) last_mean_residual = sum_abs / accepted;
-        last_num_correspondences = num_correspondences - num_rej_correspondences;
 
         // --- solve 6x6 system ---
         Eigen::Matrix<double, 6, 1> x = A.ldlt().solve(b);
@@ -282,19 +281,10 @@ ICPResult LidarOdometry::icpPointToPlane(
         // --- convergence check ---
         double t_norm = t_upd.norm();  // metres
         double r_norm = r_upd.norm();  // radians
+        last_t_norm = t_norm;
+        last_r_norm = r_norm;
+        total_iterations = iter + 1;
 
-        {
-            std::ostringstream oss;
-            oss << "[ICP] iter " << iter
-                      << "  corr = " << num_correspondences
-                      << "  rej corr = " << num_rej_correspondences
-                      << "  |dt|=" << t_norm
-                      << "  |dr|=" << r_norm << "rad"
-                      << "  mean res = " << last_mean_residual
-                      << "  took " << ms << " ms\n";
-            log(oss.str());
-        }
-        
         if (t_norm < cfg_.icp_convergence_translation &&
             r_norm < cfg_.icp_convergence_rotation) {
             converged = true;
@@ -302,9 +292,28 @@ ICPResult LidarOdometry::icpPointToPlane(
         }
     }
 
+    auto t_total_end = std::chrono::steady_clock::now();
+    double total_ms = std::chrono::duration<double, std::milli>(t_total_end - t_total_start).count();
+
+    {
+        std::ostringstream oss;
+        oss << "[ICP] cloud " << nr_point_clouds_
+            << " iter=" << total_iterations
+            << " converged=" << converged
+            << " corr=" << last_num_correspondences
+            << " rej corr=" << last_num_rejected_correspondences
+            << " |dt|=" << last_t_norm
+            << " |dr|=" << last_r_norm << "rad"
+            << " mean res=" << last_mean_residual
+            << " took " << total_ms << " ms\n";
+        log(oss.str());
+    }
+
     ICPResult res;
     res.transform = T;
     res.num_correspondences = last_num_correspondences;
+    res.num_rejected_correspondences = last_num_rejected_correspondences;
+    res.iterations = total_iterations;
     res.mean_residual = last_mean_residual;
     res.converged = converged;
     return res;

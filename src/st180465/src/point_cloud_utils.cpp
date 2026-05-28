@@ -3,6 +3,7 @@
 #include <sensor_msgs/msg/point_cloud2.hpp>
 #include <iostream>
 #include <fstream>
+#include <sstream>
 #include <unordered_map>
 #include <algorithm>
 #include <string>
@@ -161,7 +162,8 @@ bool isNewKeyframe(const Eigen::Isometry3d& current_pose,
                     int min_keyframe_correspondences,
                     double max_keyframe_residual,
                     int frames_since_last_keyframe, 
-                    int max_frames_threshold)       
+                    int max_frames_threshold,
+                    int cloud_id)       
 {
     double trans = (current_pose.translation() - last_kf_pose.translation()).norm();
 
@@ -182,19 +184,30 @@ bool isNewKeyframe(const Eigen::Isometry3d& current_pose,
     bool keyframe = ((translation_ok || rotation_ok) && quality_ok) || temporal_ok;
 
     if (keyframe) {
-        // ---- append to CSV ----
-        static std::ofstream file("kf_metrics.csv", std::ios::app);
+        // ---- open fresh CSV on first keyframe call in this program run ----
+        static bool initialized = false;
+        static std::ofstream file;
 
-        if (file.tellp() == 0) { // write header once
-            // Added temporal trigger data to the CSV header
-            file << "trans,rot,trans_threshold,rot_threshold_deg,icp_converged,icp_corr,icp_mean_residual,min_corr,max_residual,frames_elapsed,forced_by_time\n";
+        if (!initialized) {
+            file.open("kf_metrics.csv", std::ios::out | std::ios::trunc);
+            if (file.is_open()) {
+                file << "cloud_id,trans,rot,trans_threshold,rot_threshold_deg,icp_converged,icp_corr,icp_mean_residual,min_corr,max_residual,frames_elapsed,forced_by_time\n";
+                file.flush();
+            } else {
+                std::cerr << "Warning: Could not open CSV file: kf_metrics.csv\n";
+            }
+            initialized = true;
         }
 
-        // Output current state, including if it was forced by the temporal threshold
-        file << trans << "," << rot_deg << "," << trans_threshold << "," << rot_threshold_deg
-            << "," << icp_converged << "," << icp_num_correspondences << "," << icp_mean_residual
-            << "," << min_keyframe_correspondences << "," << max_keyframe_residual 
-            << "," << frames_since_last_keyframe << "," << temporal_ok << "\n";
+        if (file.is_open()) {
+            std::ostringstream oss;
+            oss << cloud_id << "," << trans << "," << rot_deg << "," << trans_threshold << "," << rot_threshold_deg
+                << "," << icp_converged << "," << icp_num_correspondences << "," << icp_mean_residual
+                << "," << min_keyframe_correspondences << "," << max_keyframe_residual
+                << "," << frames_since_last_keyframe << "," << temporal_ok << "\n";
+            file << oss.str();
+            file.flush();
+        }
     }
 
     return keyframe;
