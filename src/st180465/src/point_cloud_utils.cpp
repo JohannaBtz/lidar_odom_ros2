@@ -159,33 +159,43 @@ bool isNewKeyframe(const Eigen::Isometry3d& current_pose,
                     int icp_num_correspondences,
                     double icp_mean_residual,
                     int min_keyframe_correspondences,
-                    double max_keyframe_residual)
+                    double max_keyframe_residual,
+                    int frames_since_last_keyframe, 
+                    int max_frames_threshold)       
 {
     double trans = (current_pose.translation() - last_kf_pose.translation()).norm();
 
     Eigen::Matrix3d R = current_pose.linear() * last_kf_pose.linear().transpose();
     double rot = Eigen::AngleAxisd(R).angle();
-
     double rot_deg = rot * 180.0 / M_PI;
-
-    // ---- append to CSV ----
-    static std::ofstream file("kf_metrics.csv", std::ios::app);
-
-    if (file.tellp() == 0) { // write header once
-        file << "trans,rot,trans_threshold,rot_threshold_deg,icp_converged,icp_corr,icp_mean_residual,min_corr,max_residual\n";
-    }
-
-    file << trans << "," << rot_deg << "," << trans_threshold << "," << rot_threshold_deg
-         << "," << icp_converged << "," << icp_num_correspondences << "," << icp_mean_residual
-         << "," << min_keyframe_correspondences << "," << max_keyframe_residual << "\n";
-
-    double rot_threshold = rot_threshold_deg * M_PI / 180.0;
 
     bool translation_ok = trans > trans_threshold;
     bool rotation_ok    = rot_deg > rot_threshold_deg;
+    bool temporal_ok    = frames_since_last_keyframe >= max_frames_threshold;
+
     bool quality_ok     = icp_converged
                        && icp_num_correspondences > min_keyframe_correspondences
                        && icp_mean_residual < max_keyframe_residual;
 
-    return (translation_ok || rotation_ok) && quality_ok;
+    // Standard geometry trigger requires good ICP quality.
+    // Temporal trigger overrides everything based on your requirement.
+    bool keyframe = ((translation_ok || rotation_ok) && quality_ok) || temporal_ok;
+
+    if (keyframe) {
+        // ---- append to CSV ----
+        static std::ofstream file("kf_metrics.csv", std::ios::app);
+
+        if (file.tellp() == 0) { // write header once
+            // Added temporal trigger data to the CSV header
+            file << "trans,rot,trans_threshold,rot_threshold_deg,icp_converged,icp_corr,icp_mean_residual,min_corr,max_residual,frames_elapsed,forced_by_time\n";
+        }
+
+        // Output current state, including if it was forced by the temporal threshold
+        file << trans << "," << rot_deg << "," << trans_threshold << "," << rot_threshold_deg
+            << "," << icp_converged << "," << icp_num_correspondences << "," << icp_mean_residual
+            << "," << min_keyframe_correspondences << "," << max_keyframe_residual 
+            << "," << frames_since_last_keyframe << "," << temporal_ok << "\n";
+    }
+
+    return keyframe;
 }

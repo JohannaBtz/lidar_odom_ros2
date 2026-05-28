@@ -26,6 +26,7 @@ struct LidarOdometryConfig {
     // Keyframe quality thresholds
     int    min_keyframe_correspondences      = 20;
     double max_keyframe_residual             = 0.5;
+    int max_frames_threshold_ = 15;
 };
 
 struct RegistrationResult {
@@ -56,7 +57,8 @@ private:
     KDTree            computeTreeAndNormals(const PointCloud & cloud);
     ICPResult         icpPointToPlane(const PointCloud & source,
                                       const PointCloud & target,
-                                      const KDTree     & target_tree);
+                                      const KDTree     & target_tree,
+                                      const Eigen::Isometry3d & initial_guess = Eigen::Isometry3d::Identity());
     void              log(const std::string & message);
 
     LidarOdometryConfig cfg_;
@@ -68,4 +70,6 @@ private:
     int                 keyframes_ = 0;
     int                 nr_point_clouds_ = 0;
     std::ofstream       log_file_;
+    int                 frames_since_last_keyframe_ = 0;
+    int                 max_frames_threshold_ = 15;
 };

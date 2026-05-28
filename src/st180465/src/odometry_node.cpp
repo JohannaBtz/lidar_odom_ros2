@@ -47,6 +47,8 @@ public:
     cfg.icp_outlier_dist_threshold     = this->declare_parameter("icp_outlier_dist_threshold",       2.0);
     cfg.keyframe_translation_threshold = this->declare_parameter("keyframe_translation_threshold", 0.05);
     cfg.keyframe_rotation_threshold_deg = this->declare_parameter("keyframe_rotation_threshold_deg", 5.0);
+    cfg.min_keyframe_correspondences   = this->declare_parameter("min_keyframe_correspondences",   1000);
+    cfg.max_keyframe_residual          = this->declare_parameter("max_keyframe_residual",          0.05);
 
     lidar_odometry_ = LidarOdometry(cfg);
     lidar_odometry_.initializeLogging("icp_log.txt");

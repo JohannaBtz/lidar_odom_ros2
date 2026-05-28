@@ -54,3 +54,4 @@ frames_*.gv
 frames_*.pdf
 dataset2*
 kf_metrics.csv
+icp_log.txt

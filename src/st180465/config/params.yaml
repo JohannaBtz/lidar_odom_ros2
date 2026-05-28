@@ -4,7 +4,7 @@ odometry_node:
     input_topic: "/ouster/points"
 
     # Preprocessing
-    min_range: 2.5
+    min_range: 1.5
     max_range: 25.0
     intensity_threshold: 700.0
     voxel_leaf_size: 0.05
@@ -13,21 +13,21 @@ odometry_node:
     min_leaf_size: 14
 
     # Normal estimation
-    normal_k_neighbors: 50
+    normal_k_neighbors: 25
 
     # ICP
-    icp_max_iterations: 100
+    icp_max_iterations: 20
     icp_max_correspondence_dist: 0.3
-    icp_convergence_translation: 1.0e-5
-    icp_convergence_rotation: 1.0e-4
+    icp_convergence_translation: 5.0e-3
+    icp_convergence_rotation: 1.0e-3
     icp_normal_angle_threshold_deg: 45.0 # not used
     icp_outlier_dist_threshold: 1.5 # median multiplier
 
     # Keyframe selection
-    keyframe_translation_threshold: 0.6 # in meters, reduced from 0.
+    keyframe_translation_threshold: 0.3 # in meters, reduced from 0.
     keyframe_rotation_threshold_deg: 1.0
     min_keyframe_correspondences: 10000
-    max_keyframe_residual: 0.05
+    max_keyframe_residual: 0.008
 
     # Frames
     odom_frame: "odom"
@@ -39,4 +39,4 @@ odometry_node:
     dump_path: "./estimate.txt"
 
     # rviz
-    ground_truth_path: ./dataset2/optimized_traj.txt
+    ground_truth_path: ./data/dataset3/optimized_traj.txt

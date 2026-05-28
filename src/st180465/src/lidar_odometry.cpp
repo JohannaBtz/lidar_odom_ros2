@@ -62,12 +62,16 @@ RegistrationResult LidarOdometry::registerScan(const PointCloud & cloud)
         result.pose     = current_pose_;
         result.new_keyframe = false;
         last_keyframe_pose_ = current_pose_;
+        frames_since_last_keyframe_ = 0;
         return result;
     }
 
-    ICPResult icp_res = icpPointToPlane(cloud, keyframe_cloud_, keyframe_tree_);
+    Eigen::Isometry3d guess = last_keyframe_pose_.inverse() * current_pose_;
+    ICPResult icp_res = icpPointToPlane(cloud, keyframe_cloud_, keyframe_tree_, guess);
 
+    //current_pose_ = icp_res.transform * current_pose_;
     current_pose_ = last_keyframe_pose_ * icp_res.transform;
+    //current_pose_ = icp_res.transform * current_pose_; 
     result.pose = current_pose_;
 
     if (isNewKeyframe(current_pose_, last_keyframe_pose_,
@@ -77,11 +81,14 @@ RegistrationResult LidarOdometry::registerScan(const PointCloud & cloud)
                       icp_res.num_correspondences,
                       icp_res.mean_residual,
                       cfg_.min_keyframe_correspondences,
-                      cfg_.max_keyframe_residual)){
+                      cfg_.max_keyframe_residual,
+                      frames_since_last_keyframe_,
+                      max_frames_threshold_)) {
         result.new_keyframe = true;
         keyframes_++;
+        frames_since_last_keyframe_ = 0;
 
-        {
+         {
             std::ostringstream oss;
             oss << "[Register Scan] New keyframe detected. " << keyframes_ << "/" << nr_point_clouds_ << " are keyframes.\n";
             log(oss.str());
@@ -105,6 +112,7 @@ RegistrationResult LidarOdometry::registerScan(const PointCloud & cloud)
         last_keyframe_pose_ = current_pose_;
     } else {
         result.new_keyframe = false;
+        frames_since_last_keyframe_++;
     }
     
     return result;
@@ -121,13 +129,14 @@ RegistrationResult LidarOdometry::registerScan(const PointCloud & cloud)
 ICPResult LidarOdometry::icpPointToPlane(
     const PointCloud & source,
     const PointCloud & target,
-    const KDTree & target_tree)   
+    const KDTree & target_tree,
+    const Eigen::Isometry3d & initial_guess)   
 {
     const float  max_normal_angle   = cfg_.icp_normal_angle_threshold_deg;
     const double convergence_thresh = 1e-6;
 
     // accumulated transform (starts at identity each call)
-    Eigen::Isometry3d T = Eigen::Isometry3d::Identity();
+    Eigen::Isometry3d T = initial_guess;
     int last_num_correspondences = 0;
     double last_mean_residual = 0.0;
     bool converged = false;
@@ -153,7 +162,7 @@ ICPResult LidarOdometry::icpPointToPlane(
             const int tid = omp_get_thread_num();
             thread_corrs[tid].reserve(source.size() / n_threads + 1);
 
-            #pragma omp for nowait schedule(dynamic, 64)
+            #pragma omp for nowait schedule(static)
             for (int i = 0; i < static_cast<int>(source.size()); ++i) {
                 const auto& raw_pt = source[i];
 
@@ -216,10 +225,10 @@ ICPResult LidarOdometry::icpPointToPlane(
         #pragma omp parallel for schedule(static)
         for (int i = 0; i < n; ++i) {
             const int tid = omp_get_thread_num();
-            if (std::abs(corrs[i].residual) > threshold) {
-                t_rej[tid]++;  // <-- no race, each thread writes its own slot
-                continue;
-            }
+            // if (std::abs(corrs[i].residual) > threshold) {
+            //     t_rej[tid]++;  // <-- no race, each thread writes its own slot
+            //     continue;
+            // }
             tA[tid].noalias() += corrs[i].J * corrs[i].J.transpose();
             tb[tid].noalias() -= corrs[i].J * corrs[i].residual;
         }
@@ -228,7 +237,7 @@ ICPResult LidarOdometry::icpPointToPlane(
         for (int t = 0; t < n_threads; ++t) {
             A += tA[t];
             b += tb[t];
-            num_rej_correspondences += t_rej[t]; // <-- accumulate here, sequentially
+            //num_rej_correspondences += t_rej[t]; // <-- accumulate here, sequentially
         }
 
         int valid_for_solve = num_correspondences - num_rej_correspondences;
@@ -281,6 +290,7 @@ ICPResult LidarOdometry::icpPointToPlane(
                       << "  rej corr = " << num_rej_correspondences
                       << "  |dt|=" << t_norm
                       << "  |dr|=" << r_norm << "rad"
+                      << "  mean res = " << last_mean_residual
                       << "  took " << ms << " ms\n";
             log(oss.str());
         }
