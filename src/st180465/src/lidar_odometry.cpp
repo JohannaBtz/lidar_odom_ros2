@@ -223,33 +223,13 @@ ICPResult LidarOdometry::icpPointToPlane(
 
         // --- Pass 2: build linear system, rejecting outliers ---
         int accepted = 0;
-        int rejected = 0;
         for (const auto &c : corrs) {
-            if (std::abs(c.residual) > threshold) {
-                ++rejected;
-                continue;
-            }
             A.noalias() += c.J * c.J.transpose();
             b.noalias() -= c.J * c.residual;
             ++accepted;
         }
 
         last_num_correspondences = num_correspondences;
-        last_num_rejected_correspondences = rejected;
-
-        if (accepted < 6) {
-            total_iterations = iter + 1;
-            if (accepted > 0) {
-                double sum_abs = 0.0;
-                for (const auto &c : corrs) {
-                    if (std::abs(c.residual) <= threshold) {
-                        sum_abs += std::abs(c.residual);
-                    }
-                }
-                last_mean_residual = sum_abs / accepted;
-            }
-            break;
-        }
 
         // compute mean absolute residual over accepted correspondences
         double sum_abs = 0.0;
