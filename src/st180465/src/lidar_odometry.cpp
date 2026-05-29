@@ -69,9 +69,7 @@ RegistrationResult LidarOdometry::registerScan(const PointCloud & cloud)
     Eigen::Isometry3d guess = last_keyframe_pose_.inverse() * current_pose_;
     ICPResult icp_res = icpPointToPlane(cloud, keyframe_cloud_, keyframe_tree_, guess);
 
-    //current_pose_ = icp_res.transform * current_pose_;
     current_pose_ = last_keyframe_pose_ * icp_res.transform;
-    //current_pose_ = icp_res.transform * current_pose_; 
     result.pose = current_pose_;
 
     if (isNewKeyframe(current_pose_, last_keyframe_pose_,
@@ -83,7 +81,7 @@ RegistrationResult LidarOdometry::registerScan(const PointCloud & cloud)
                       cfg_.min_keyframe_correspondences,
                       cfg_.max_keyframe_residual,
                       frames_since_last_keyframe_,
-                      max_frames_threshold_,
+                      cfg_.max_frames_threshold,
                       nr_point_clouds_)) {
         result.new_keyframe = true;
         keyframes_++;
@@ -190,6 +188,15 @@ ICPResult LidarOdometry::icpPointToPlane(
                 double residual      = n.dot(pt_transformed - p_t);
                 Eigen::Vector3d cross = pt_transformed.cross(n);
 
+                if (nr_point_clouds_ == 130){
+                    std::ostringstream oss;
+                    oss << "[ICP] normal " << normal_f.norm();
+                    log(oss.str());
+
+                }
+
+                
+
                 Eigen::Matrix<double, 6, 1> J;
                 J << n, cross;
                 
@@ -215,26 +222,46 @@ ICPResult LidarOdometry::icpPointToPlane(
         std::vector<double> abs_residuals;
         abs_residuals.reserve(corrs.size());
         for (const auto& c : corrs) abs_residuals.push_back(std::abs(c.residual));
+        // Median of absolute residuals
         std::nth_element(abs_residuals.begin(),
                         abs_residuals.begin() + abs_residuals.size()/2,
                         abs_residuals.end());
-        double median = abs_residuals[abs_residuals.size()/2];
-        double threshold = cfg_.icp_outlier_dist_threshold * std::max(median, 0.01); // your 2.0 multiplier
+        double median_abs_residual = abs_residuals[abs_residuals.size()/2];
 
-        // --- Pass 2: build linear system, rejecting outliers ---
+
+        // Median Absolute Deviation (MAD)
+        std::vector<double> deviations;
+        deviations.reserve(corrs.size());
+        for (const auto& c : corrs) {
+            deviations.push_back(std::abs(std::abs(c.residual) - median_abs_residual));
+        }
+        std::nth_element(deviations.begin(),
+                        deviations.begin() + deviations.size()/2,
+                        deviations.end());
+        double mad = deviations[deviations.size()/2];
+
+
+        // Threshold: median + k*MAD (k typically 2.5-3.0 for robust rejection)
+        // Or simpler: k*MAD alone
+        double k_mad = cfg_.icp_outlier_mad_multiplier; // e.g., 2.5
+        double threshold = median_abs_residual + k_mad * std::max(mad, 1e-6);
+
+        // --- Pass 2: consistent rejection ---
         int accepted = 0;
         for (const auto &c : corrs) {
-            A.noalias() += c.J * c.J.transpose();
-            b.noalias() -= c.J * c.residual;
-            ++accepted;
+            if (std::abs(c.residual) < threshold) {  // Strict 
+                A.noalias() += c.J * c.J.transpose();
+                b.noalias() -= c.J * c.residual;
+                ++accepted;
+            }
         }
 
         last_num_correspondences = num_correspondences;
-
-        // compute mean absolute residual over accepted correspondences
+        last_num_rejected_correspondences = num_correspondences - accepted;
+        // Mean residual (same rejection criterion)
         double sum_abs = 0.0;
         for (const auto &c : corrs) {
-            if (std::abs(c.residual) <= threshold) {
+            if (std::abs(c.residual) < threshold) {  // Must match
                 sum_abs += std::abs(c.residual);
             }
         }

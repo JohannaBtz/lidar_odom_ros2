@@ -26,7 +26,8 @@ struct LidarOdometryConfig {
     // Keyframe quality thresholds
     int    min_keyframe_correspondences      = 20;
     double max_keyframe_residual             = 0.5;
-    int max_frames_threshold_ = 15;
+    int    max_frames_threshold              = 30;
+    float  icp_outlier_mad_multiplier        = 3.0;
 };
 
 struct RegistrationResult {
@@ -73,5 +74,4 @@ private:
     int                 nr_point_clouds_ = 0;
     std::ofstream       log_file_;
     int                 frames_since_last_keyframe_ = 0;
-    int                 max_frames_threshold_ = 15;
 };

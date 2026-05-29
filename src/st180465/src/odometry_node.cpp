@@ -49,6 +49,8 @@ public:
     cfg.keyframe_rotation_threshold_deg = this->declare_parameter("keyframe_rotation_threshold_deg", 5.0);
     cfg.min_keyframe_correspondences   = this->declare_parameter("min_keyframe_correspondences",   1000);
     cfg.max_keyframe_residual          = this->declare_parameter("max_keyframe_residual",          0.05);
+    cfg.icp_outlier_mad_multiplier     = this->declare_parameter("icp_outlier_mad_multiplier",     3.0);
+    cfg.max_frames_threshold = this->declare_parameter("max_frames_threshold", 30);
 
     lidar_odometry_ = LidarOdometry(cfg);
     lidar_odometry_.initializeLogging("icp_log.txt");
@@ -68,7 +70,7 @@ public:
     // TF listener/buffer to allow checking availability of transforms
     tf_buffer_ = std::make_shared<tf2_ros::Buffer>(
         this->get_clock(),
-        tf2::durationFromSec(30.0)  // default is only 10s
+        tf2::durationFromSec(10.0)  // default is only 10s
     );
     tf_listener_ = std::make_shared<tf2_ros::TransformListener>(*tf_buffer_, this);
 
@@ -149,7 +151,7 @@ public:
 
     cloud = filterByRange(cloud, min_range_, max_range_);
     cloud = filterByIntensity(cloud, intensity_thresh_);
-    //cloud = voxelDownSample(cloud, static_cast<float>(voxel_leaf_size_));
+    cloud = voxelDownSample(cloud, static_cast<float>(voxel_leaf_size_));
 
     if (cloud.empty()) {
       RCLCPP_WARN(this->get_logger(), "Filtered point cloud is empty after preprocessing");
