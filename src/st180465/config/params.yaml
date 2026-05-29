@@ -25,10 +25,10 @@ odometry_node:
     icp_outlier_mad_multiplier: 1000.0
     
     # Keyframe selection
-    keyframe_translation_threshold: 0.2 # in meters, reduced from 0.
+    keyframe_translation_threshold: 0.3 # in meters, reduced from 0.
     keyframe_rotation_threshold_deg: 1.0
     min_keyframe_correspondences: 10000
-    max_keyframe_residual: 0.05
+    max_keyframe_residual: 0.02
     max_frames_threshold: 15 # max frames between keyframes, added to ensure regular keyframes even if motion is small
 
     # Frames

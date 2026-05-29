@@ -173,7 +173,8 @@ bool isNewKeyframe(const Eigen::Isometry3d& current_pose,
 
     bool translation_ok = trans > trans_threshold;
     bool rotation_ok    = rot_deg > rot_threshold_deg;
-    bool temporal_ok    = frames_since_last_keyframe >= max_frames_threshold;
+    bool forced_by_time    = frames_since_last_keyframe >= max_frames_threshold; // temporal triggering
+    bool min_interval_ok = frames_since_last_keyframe > 0.5 * (double) max_frames_threshold;
 
     bool quality_ok     = icp_converged
                        && icp_num_correspondences > min_keyframe_correspondences
@@ -181,7 +182,7 @@ bool isNewKeyframe(const Eigen::Isometry3d& current_pose,
 
     // Standard geometry trigger requires good ICP quality.
     // Temporal trigger overrides everything based on your requirement.
-    bool keyframe = ((translation_ok || rotation_ok) && quality_ok) || temporal_ok;
+    bool keyframe = ((translation_ok || rotation_ok) && quality_ok && min_interval_ok) || forced_by_time;
 
     if (keyframe) {
         // ---- open fresh CSV on first keyframe call in this program run ----
@@ -204,7 +205,7 @@ bool isNewKeyframe(const Eigen::Isometry3d& current_pose,
             oss << cloud_id << "," << trans << "," << rot_deg << "," << trans_threshold << "," << rot_threshold_deg
                 << "," << icp_converged << "," << icp_num_correspondences << "," << icp_mean_residual
                 << "," << min_keyframe_correspondences << "," << max_keyframe_residual
-                << "," << frames_since_last_keyframe << "," << temporal_ok << "\n";
+                << "," << frames_since_last_keyframe << "," << forced_by_time << "\n";
             file << oss.str();
             file.flush();
         }
