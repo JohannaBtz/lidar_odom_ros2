@@ -5,7 +5,7 @@ odometry_node:
 
     # Preprocessing
     min_range: 1.5
-    max_range: 15.0
+    max_range: 20.0
     intensity_threshold: 1700.0
     voxel_leaf_size: 0.05
 
@@ -22,13 +22,13 @@ odometry_node:
     icp_convergence_rotation: 1.0e-3
     icp_normal_angle_threshold_deg: 45.0 # not used
     icp_outlier_dist_threshold: 2.5 # median multiplier
-    icp_outlier_mad_multiplier: 1000.0
+    icp_outlier_mad_multiplier: 3.0
     
     # Keyframe selection
     keyframe_translation_threshold: 0.3 # in meters, reduced from 0.
     keyframe_rotation_threshold_deg: 1.0
     min_keyframe_correspondences: 10000
-    max_keyframe_residual: 0.02
+    max_keyframe_residual: 0.005
     max_frames_threshold: 15 # max frames between keyframes, added to ensure regular keyframes even if motion is small
 
     # Frames

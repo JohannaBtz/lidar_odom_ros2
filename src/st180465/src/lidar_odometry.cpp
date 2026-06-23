@@ -187,14 +187,6 @@ ICPResult LidarOdometry::icpPointToPlane(
                 Eigen::Vector3d p_t  = target[nn_idx].head<3>().cast<double>();
                 double residual      = n.dot(pt_transformed - p_t);
                 Eigen::Vector3d cross = pt_transformed.cross(n);
-
-                if (nr_point_clouds_ == 130){
-                    std::ostringstream oss;
-                    oss << "[ICP] normal " << normal_f.norm();
-                    log(oss.str());
-
-                }
-
                 
 
                 Eigen::Matrix<double, 6, 1> J;
