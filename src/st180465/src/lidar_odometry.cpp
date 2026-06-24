@@ -125,8 +125,12 @@ RegistrationResult LidarOdometry::registerScan(const PointCloud & cloud)
     current_pose_ = icp_res.transform;          // ICP result IS the world pose now
     result.pose = current_pose_;
 
-    if (icp_res.converged) {
-        mergeIntoMap(cloud, current_pose_);     // cheap, every scan
+    const bool good_enough =
+    icp_res.num_correspondences >= cfg_.min_keyframe_correspondences &&
+    icp_res.mean_residual       <= cfg_.max_keyframe_residual;
+
+    if (icp_res.converged || good_enough) {
+        mergeIntoMap(cloud, current_pose_);
     }
 
     if (isNewKeyframe(current_pose_, last_keyframe_pose_,
