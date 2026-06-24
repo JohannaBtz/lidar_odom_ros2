@@ -55,7 +55,9 @@ public:
     cfg.map_local_radius                  = this->declare_parameter("map_local_radius",             40.0);   
 
     lidar_odometry_ = LidarOdometry(cfg);
-    lidar_odometry_.initializeLogging("icp_log.txt");
+    std::time_t currentTime = std::time(nullptr);
+    char* timeString = std::ctime(&currentTime);
+    lidar_odometry_.initializeLogging("icp_log_" + std::string(timeString) + ".txt");
 
     if (dump_to_file_) {
       dump_file_.open(dump_path_);

@@ -1,0 +1,265 @@
+[Map] Rebuilt: 221 nodes, 1658 pts (1658 voxels) in 0.751991 ms
+[KDTree] Built with 2255 nodes for cloud of 15433 pts in 7.59887 ms
+[ICP] cloud 2 iter=1 converged=1 corr=15386 num large dist corr=0 rej corr=3418 |dt|=0.000223043 |dr|=0.000112278rad mean res=0.00418723 took 7.54496 ms
+[ICP] cloud 3 iter=1 converged=1 corr=15396 num large dist corr=0 rej corr=3407 |dt|=0.000278657 |dr|=3.22664e-05rad mean res=0.00420724 took 6.25941 ms
+[ICP] cloud 4 iter=1 converged=1 corr=15394 num large dist corr=2 rej corr=3365 |dt|=0.000373993 |dr|=7.78078e-05rad mean res=0.00425662 took 2.30022 ms
+[ICP] cloud 5 iter=1 converged=1 corr=15389 num large dist corr=2 rej corr=3377 |dt|=0.000279755 |dr|=7.19293e-05rad mean res=0.00425122 took 5.8949 ms
+[ICP] cloud 6 iter=1 converged=1 corr=15479 num large dist corr=3 rej corr=3455 |dt|=0.000110694 |dr|=4.29818e-05rad mean res=0.00422943 took 5.74035 ms
+[ICP] cloud 7 iter=1 converged=1 corr=15490 num large dist corr=7 rej corr=3450 |dt|=8.54731e-05 |dr|=4.23029e-05rad mean res=0.00427027 took 2.86994 ms
+[ICP] cloud 8 iter=1 converged=1 corr=15531 num large dist corr=19 rej corr=3485 |dt|=0.000153198 |dr|=5.02786e-05rad mean res=0.00421079 took 12.2568 ms
+[ICP] cloud 9 iter=1 converged=1 corr=15525 num large dist corr=35 rej corr=3436 |dt|=0.00020709 |dr|=4.11007e-05rad mean res=0.00430313 took 3.17846 ms
+[ICP] cloud 10 iter=1 converged=1 corr=15586 num large dist corr=46 rej corr=3475 |dt|=0.000140588 |dr|=3.85654e-05rad mean res=0.00430533 took 17.1121 ms
+[ICP] cloud 11 iter=1 converged=1 corr=15617 num large dist corr=91 rej corr=3486 |dt|=0.000200428 |dr|=4.32681e-05rad mean res=0.00435906 took 12.1827 ms
+[ICP] cloud 12 iter=1 converged=1 corr=15608 num large dist corr=140 rej corr=3538 |dt|=0.00015889 |dr|=4.57073e-05rad mean res=0.00425638 took 7.43767 ms
+[ICP] cloud 13 iter=1 converged=1 corr=15651 num large dist corr=176 rej corr=3462 |dt|=0.000194921 |dr|=3.44531e-05rad mean res=0.00436346 took 5.24535 ms
+[ICP] cloud 14 iter=1 converged=1 corr=15634 num large dist corr=210 rej corr=3519 |dt|=0.000187236 |dr|=5.15896e-05rad mean res=0.00430459 took 5.39108 ms
+[ICP] cloud 15 iter=1 converged=1 corr=15664 num large dist corr=254 rej corr=3538 |dt|=0.00024093 |dr|=6.40631e-05rad mean res=0.00430861 took 5.25245 ms
+[ICP] cloud 16 iter=1 converged=1 corr=15574 num large dist corr=282 rej corr=3496 |dt|=0.000111625 |dr|=1.9977e-05rad mean res=0.00429044 took 2.74981 ms
+[ICP] cloud 17 iter=1 converged=1 corr=15625 num large dist corr=308 rej corr=3505 |dt|=0.00030412 |dr|=3.92198e-05rad mean res=0.0042706 took 6.20065 ms
+[ICP] cloud 18 iter=1 converged=1 corr=15599 num large dist corr=334 rej corr=3532 |dt|=0.00016157 |dr|=2.83174e-05rad mean res=0.00424807 took 5.50593 ms
+[ICP] cloud 19 iter=1 converged=1 corr=15635 num large dist corr=337 rej corr=3481 |dt|=0.000146 |dr|=4.43557e-05rad mean res=0.00433726 took 6.50686 ms
+[ICP] cloud 20 iter=1 converged=1 corr=15583 num large dist corr=346 rej corr=3476 |dt|=0.00014024 |dr|=6.63868e-05rad mean res=0.00431763 took 3.67224 ms
+[ICP] cloud 21 iter=1 converged=1 corr=15572 num large dist corr=361 rej corr=3498 |dt|=0.000139045 |dr|=5.84811e-05rad mean res=0.00427468 took 18.6828 ms
+[ICP] cloud 22 iter=1 converged=1 corr=15600 num large dist corr=375 rej corr=3427 |dt|=0.000160848 |dr|=5.17257e-05rad mean res=0.00434743 took 13.6631 ms
+[ICP] cloud 23 iter=1 converged=1 corr=15592 num large dist corr=377 rej corr=3496 |dt|=0.000160662 |dr|=1.80427e-05rad mean res=0.00430929 took 5.22169 ms
+[ICP] cloud 24 iter=1 converged=1 corr=15575 num large dist corr=375 rej corr=3463 |dt|=0.000236334 |dr|=7.88835e-05rad mean res=0.00431254 took 5.0397 ms
+[ICP] cloud 25 iter=1 converged=1 corr=15619 num large dist corr=388 rej corr=3425 |dt|=0.000407523 |dr|=9.94715e-05rad mean res=0.00431351 took 5.59269 ms
+[ICP] cloud 26 iter=1 converged=1 corr=15511 num large dist corr=384 rej corr=3460 |dt|=0.000215251 |dr|=8.64319e-05rad mean res=0.00423482 took 4.56191 ms
+[ICP] cloud 27 iter=1 converged=1 corr=15571 num large dist corr=387 rej corr=3468 |dt|=0.000144413 |dr|=4.37801e-05rad mean res=0.00427508 took 4.8783 ms
+[ICP] cloud 28 iter=1 converged=1 corr=15547 num large dist corr=377 rej corr=3470 |dt|=7.85562e-05 |dr|=2.81178e-05rad mean res=0.00425737 took 6.30506 ms
+[ICP] cloud 29 iter=1 converged=1 corr=15513 num large dist corr=392 rej corr=3474 |dt|=7.02347e-05 |dr|=3.68684e-05rad mean res=0.00423691 took 9.73965 ms
+[ICP] cloud 30 iter=1 converged=1 corr=15556 num large dist corr=396 rej corr=3468 |dt|=0.000320229 |dr|=5.86779e-05rad mean res=0.00427831 took 5.41134 ms
+[ICP] cloud 31 iter=1 converged=1 corr=15527 num large dist corr=396 rej corr=3497 |dt|=0.000161379 |dr|=5.56656e-05rad mean res=0.0042154 took 6.88943 ms
+[ICP] cloud 32 iter=1 converged=1 corr=15491 num large dist corr=392 rej corr=3480 |dt|=0.000250182 |dr|=5.4019e-05rad mean res=0.004266 took 5.87839 ms
+[ICP] cloud 33 iter=1 converged=1 corr=15535 num large dist corr=395 rej corr=3473 |dt|=7.99933e-05 |dr|=3.62915e-05rad mean res=0.00428266 took 4.46847 ms
+[ICP] cloud 34 iter=1 converged=1 corr=15560 num large dist corr=391 rej corr=3421 |dt|=0.000129255 |dr|=4.6608e-05rad mean res=0.0043485 took 5.46148 ms
+[ICP] cloud 35 iter=1 converged=1 corr=15553 num large dist corr=382 rej corr=3482 |dt|=0.000211139 |dr|=9.45545e-05rad mean res=0.00427504 took 24.6806 ms
+[ICP] cloud 36 iter=1 converged=1 corr=15576 num large dist corr=376 rej corr=3476 |dt|=0.000125361 |dr|=4.40636e-05rad mean res=0.00428475 took 6.266 ms
+[ICP] cloud 37 iter=1 converged=1 corr=15568 num large dist corr=387 rej corr=3497 |dt|=0.000103431 |dr|=4.52142e-05rad mean res=0.00423955 took 2.79728 ms
+[ICP] cloud 38 iter=1 converged=1 corr=15528 num large dist corr=380 rej corr=3412 |dt|=4.48709e-05 |dr|=2.04911e-05rad mean res=0.00436755 took 6.70332 ms
+[ICP] cloud 39 iter=1 converged=1 corr=15569 num large dist corr=372 rej corr=3461 |dt|=0.000186255 |dr|=5.79749e-05rad mean res=0.00427912 took 14.0517 ms
+[ICP] cloud 40 iter=1 converged=1 corr=15578 num large dist corr=359 rej corr=3504 |dt|=0.000226435 |dr|=6.54208e-05rad mean res=0.00427173 took 21.1986 ms
+[ICP] cloud 41 iter=1 converged=1 corr=15523 num large dist corr=348 rej corr=3510 |dt|=0.000325736 |dr|=6.70686e-05rad mean res=0.00424473 took 7.1444 ms
+[ICP] cloud 42 iter=1 converged=1 corr=15570 num large dist corr=343 rej corr=3465 |dt|=0.000182347 |dr|=4.0735e-05rad mean res=0.00427365 took 9.97138 ms
+[ICP] cloud 43 iter=1 converged=1 corr=15551 num large dist corr=327 rej corr=3499 |dt|=0.000237233 |dr|=4.36412e-05rad mean res=0.00426748 took 11.1183 ms
+[ICP] cloud 44 iter=1 converged=1 corr=15619 num large dist corr=298 rej corr=3531 |dt|=0.000163249 |dr|=2.91756e-05rad mean res=0.00426038 took 9.48943 ms
+[ICP] cloud 45 iter=1 converged=1 corr=15531 num large dist corr=262 rej corr=3538 |dt|=0.000115894 |dr|=6.36869e-05rad mean res=0.00430377 took 15.9641 ms
+[ICP] cloud 46 iter=1 converged=1 corr=15519 num large dist corr=213 rej corr=3525 |dt|=0.000124933 |dr|=6.30176e-05rad mean res=0.00429098 took 9.15438 ms
+[ICP] cloud 47 iter=1 converged=1 corr=15637 num large dist corr=165 rej corr=3537 |dt|=0.00022406 |dr|=5.9019e-05rad mean res=0.00432794 took 13.5161 ms
+[ICP] cloud 48 iter=1 converged=1 corr=15613 num large dist corr=123 rej corr=3531 |dt|=0.000167646 |dr|=3.11937e-05rad mean res=0.00437335 took 12.243 ms
+[ICP] cloud 49 iter=1 converged=1 corr=15587 num large dist corr=90 rej corr=3546 |dt|=0.000192404 |dr|=2.68139e-05rad mean res=0.00435129 took 10.4996 ms
+[ICP] cloud 50 iter=1 converged=1 corr=15521 num large dist corr=71 rej corr=3539 |dt|=0.000190272 |dr|=4.00177e-05rad mean res=0.00430394 took 11.5324 ms
+[ICP] cloud 51 iter=1 converged=1 corr=15462 num large dist corr=74 rej corr=3477 |dt|=0.000240699 |dr|=7.25633e-05rad mean res=0.00428382 took 11.5001 ms
+[ICP] cloud 52 iter=1 converged=1 corr=15403 num large dist corr=70 rej corr=3423 |dt|=0.000254105 |dr|=5.4e-05rad mean res=0.00426389 took 13.7123 ms
+[ICP] cloud 53 iter=1 converged=1 corr=15323 num large dist corr=65 rej corr=3412 |dt|=0.000232099 |dr|=4.74985e-05rad mean res=0.00427092 took 7.39751 ms
+[ICP] cloud 54 iter=1 converged=1 corr=15296 num large dist corr=80 rej corr=3383 |dt|=0.00021087 |dr|=9.03631e-05rad mean res=0.00425805 took 9.81019 ms
+[ICP] cloud 55 iter=1 converged=1 corr=15297 num large dist corr=77 rej corr=3383 |dt|=0.000238879 |dr|=6.79368e-05rad mean res=0.00423685 took 6.22674 ms
+[ICP] cloud 56 iter=1 converged=1 corr=15228 num large dist corr=67 rej corr=3326 |dt|=0.000147674 |dr|=2.18964e-05rad mean res=0.00423322 took 12.3481 ms
+[ICP] cloud 57 iter=1 converged=1 corr=15276 num large dist corr=63 rej corr=3389 |dt|=0.000261001 |dr|=3.82783e-05rad mean res=0.00420779 took 18.3858 ms
+[ICP] cloud 58 iter=1 converged=1 corr=15208 num large dist corr=64 rej corr=3337 |dt|=5.13753e-05 |dr|=4.48091e-05rad mean res=0.00420869 took 5.66102 ms
+[ICP] cloud 59 iter=1 converged=1 corr=15193 num large dist corr=55 rej corr=3308 |dt|=0.000117206 |dr|=7.20748e-05rad mean res=0.00421585 took 6.34729 ms
+[ICP] cloud 60 iter=1 converged=1 corr=15135 num large dist corr=48 rej corr=3364 |dt|=0.000139086 |dr|=6.55828e-05rad mean res=0.00416418 took 9.55481 ms
+[ICP] cloud 61 iter=1 converged=1 corr=15106 num large dist corr=50 rej corr=3346 |dt|=0.000154018 |dr|=6.31668e-05rad mean res=0.00413897 took 7.11748 ms
+[ICP] cloud 62 iter=1 converged=1 corr=15131 num large dist corr=42 rej corr=3296 |dt|=0.000162541 |dr|=5.59363e-05rad mean res=0.0042205 took 4.65348 ms
+[ICP] cloud 63 iter=1 converged=1 corr=15073 num large dist corr=31 rej corr=3301 |dt|=0.000157024 |dr|=4.33732e-05rad mean res=0.00417249 took 10.5423 ms
+[ICP] cloud 64 iter=1 converged=1 corr=15035 num large dist corr=29 rej corr=3311 |dt|=0.000255339 |dr|=8.32401e-05rad mean res=0.00413997 took 14.8362 ms
+[ICP] cloud 65 iter=1 converged=1 corr=15002 num large dist corr=53 rej corr=3257 |dt|=0.000204264 |dr|=5.28489e-05rad mean res=0.00418076 took 6.07302 ms
+[ICP] cloud 66 iter=1 converged=1 corr=14965 num large dist corr=68 rej corr=3238 |dt|=0.00019539 |dr|=5.49315e-05rad mean res=0.0041829 took 5.06633 ms
+[ICP] cloud 67 iter=1 converged=1 corr=15028 num large dist corr=83 rej corr=3280 |dt|=0.000130215 |dr|=6.29753e-05rad mean res=0.00410926 took 27.4718 ms
+[ICP] cloud 68 iter=1 converged=1 corr=14991 num large dist corr=101 rej corr=3271 |dt|=0.000143665 |dr|=1.72836e-05rad mean res=0.0041642 took 5.78028 ms
+[ICP] cloud 69 iter=1 converged=1 corr=14899 num large dist corr=107 rej corr=3244 |dt|=0.000261138 |dr|=7.18861e-05rad mean res=0.00416886 took 9.12718 ms
+[ICP] cloud 70 iter=1 converged=1 corr=14789 num large dist corr=105 rej corr=3199 |dt|=0.000231591 |dr|=7.55267e-05rad mean res=0.00414589 took 7.39603 ms
+[ICP] cloud 71 iter=1 converged=1 corr=14709 num large dist corr=103 rej corr=3184 |dt|=0.000139094 |dr|=4.90201e-05rad mean res=0.00418459 took 2.24868 ms
+[ICP] cloud 72 iter=1 converged=1 corr=14660 num large dist corr=108 rej corr=3168 |dt|=0.000131535 |dr|=2.0513e-05rad mean res=0.00418732 took 2.48503 ms
+[ICP] cloud 73 iter=1 converged=1 corr=14653 num large dist corr=97 rej corr=3190 |dt|=0.000115093 |dr|=2.08774e-05rad mean res=0.0041464 took 3.91271 ms
+[ICP] cloud 74 iter=1 converged=1 corr=14714 num large dist corr=102 rej corr=3200 |dt|=7.64145e-05 |dr|=2.90046e-05rad mean res=0.00412727 took 11.2797 ms
+[ICP] cloud 75 iter=1 converged=1 corr=14590 num large dist corr=108 rej corr=3178 |dt|=0.000249905 |dr|=4.58324e-05rad mean res=0.00416718 took 11.5104 ms
+[ICP] cloud 76 iter=1 converged=1 corr=14113 num large dist corr=115 rej corr=3107 |dt|=0.000176898 |dr|=6.40099e-05rad mean res=0.004186 took 14.8148 ms
+[ICP] cloud 77 iter=1 converged=1 corr=13857 num large dist corr=118 rej corr=3006 |dt|=0.00019084 |dr|=3.557e-05rad mean res=0.00420463 took 3.08577 ms
+[ICP] cloud 78 iter=1 converged=1 corr=13816 num large dist corr=124 rej corr=2951 |dt|=0.000540441 |dr|=7.911e-05rad mean res=0.00417091 took 3.25123 ms
+[ICP] cloud 79 iter=1 converged=1 corr=13913 num large dist corr=127 rej corr=3001 |dt|=0.000329509 |dr|=0.000581411rad mean res=0.00443831 took 9.52425 ms
+[ICP] cloud 80 iter=1 converged=1 corr=13779 num large dist corr=129 rej corr=2957 |dt|=0.000690191 |dr|=0.000283357rad mean res=0.00420302 took 14.3335 ms
+[ICP] cloud 81 iter=1 converged=1 corr=13492 num large dist corr=126 rej corr=2917 |dt|=0.000274851 |dr|=0.000248641rad mean res=0.00423903 took 9.57303 ms
+[ICP] cloud 82 iter=1 converged=1 corr=13428 num large dist corr=129 rej corr=2867 |dt|=0.000208545 |dr|=0.000275231rad mean res=0.00426976 took 20.1622 ms
+[ICP] cloud 83 iter=1 converged=1 corr=13493 num large dist corr=125 rej corr=2871 |dt|=0.000435091 |dr|=0.000202958rad mean res=0.00425405 took 5.68249 ms
+[ICP] cloud 84 iter=1 converged=1 corr=13543 num large dist corr=117 rej corr=2888 |dt|=0.000406112 |dr|=0.000384863rad mean res=0.00432521 took 10.6773 ms
+[ICP] cloud 85 iter=1 converged=1 corr=13645 num large dist corr=118 rej corr=2914 |dt|=0.000730969 |dr|=0.000239692rad mean res=0.00425069 took 10.6787 ms
+[ICP] cloud 86 iter=1 converged=1 corr=13658 num large dist corr=118 rej corr=2954 |dt|=0.000164586 |dr|=0.000184676rad mean res=0.00413949 took 6.19127 ms
+[ICP] cloud 87 iter=1 converged=1 corr=13704 num large dist corr=107 rej corr=2951 |dt|=0.000356809 |dr|=0.000290552rad mean res=0.00417421 took 2.60858 ms
+[ICP] cloud 88 iter=1 converged=1 corr=13821 num large dist corr=111 rej corr=3024 |dt|=0.000226206 |dr|=8.06884e-05rad mean res=0.00410392 took 2.95778 ms
+[ICP] cloud 89 iter=1 converged=1 corr=14121 num large dist corr=114 rej corr=3090 |dt|=0.000399998 |dr|=0.000244356rad mean res=0.00434254 took 14.134 ms
+[ICP] cloud 90 iter=1 converged=1 corr=14414 num large dist corr=112 rej corr=3088 |dt|=0.000568175 |dr|=0.000133808rad mean res=0.00423569 took 10.6798 ms
+[ICP] cloud 91 iter=1 converged=1 corr=14562 num large dist corr=114 rej corr=3161 |dt|=0.000168925 |dr|=0.000288012rad mean res=0.00424171 took 8.02731 ms
+[ICP] cloud 92 iter=1 converged=1 corr=14539 num large dist corr=114 rej corr=3155 |dt|=0.00032687 |dr|=6.7027e-05rad mean res=0.00418765 took 12.184 ms
+[ICP] cloud 93 iter=1 converged=1 corr=14601 num large dist corr=117 rej corr=3152 |dt|=0.000143629 |dr|=0.000301354rad mean res=0.00424387 took 3.01779 ms
+[ICP] cloud 94 iter=1 converged=1 corr=14704 num large dist corr=122 rej corr=3191 |dt|=0.000476461 |dr|=0.000135356rad mean res=0.0041995 took 9.29716 ms
+[ICP] cloud 95 iter=1 converged=1 corr=14743 num large dist corr=133 rej corr=3202 |dt|=2.01305e-05 |dr|=0.000211831rad mean res=0.00419667 took 18.1556 ms
+[ICP] cloud 96 iter=1 converged=1 corr=14813 num large dist corr=123 rej corr=3225 |dt|=0.000691344 |dr|=0.000128531rad mean res=0.00417556 took 12.991 ms
+[ICP] cloud 97 iter=1 converged=1 corr=14920 num large dist corr=124 rej corr=3219 |dt|=0.000291956 |dr|=5.4401e-05rad mean res=0.00422911 took 17.6178 ms
+[ICP] cloud 98 iter=1 converged=1 corr=14820 num large dist corr=202 rej corr=3221 |dt|=0.000306855 |dr|=0.000104449rad mean res=0.00417474 took 2.41768 ms
+[ICP] cloud 99 iter=1 converged=1 corr=14883 num large dist corr=222 rej corr=3220 |dt|=0.000322618 |dr|=9.43554e-05rad mean res=0.00425119 took 14.4711 ms
+[ICP] cloud 100 iter=1 converged=1 corr=14818 num large dist corr=189 rej corr=3146 |dt|=0.0003286 |dr|=7.49084e-05rad mean res=0.00428359 took 16.6177 ms
+[ICP] cloud 101 iter=1 converged=1 corr=14842 num large dist corr=145 rej corr=3208 |dt|=0.000153046 |dr|=0.000125108rad mean res=0.00419658 took 3.74241 ms
+[ICP] cloud 102 iter=1 converged=1 corr=14851 num large dist corr=137 rej corr=3159 |dt|=0.000102597 |dr|=4.65287e-05rad mean res=0.00423656 took 19.3397 ms
+[ICP] cloud 103 iter=1 converged=1 corr=14858 num large dist corr=153 rej corr=3226 |dt|=5.78215e-05 |dr|=0.000136019rad mean res=0.00415739 took 7.15785 ms
+[ICP] cloud 104 iter=1 converged=1 corr=14811 num large dist corr=164 rej corr=3185 |dt|=0.000163695 |dr|=4.97804e-05rad mean res=0.00419518 took 6.7457 ms
+[ICP] cloud 105 iter=1 converged=1 corr=14864 num large dist corr=192 rej corr=3199 |dt|=0.000244759 |dr|=0.000141505rad mean res=0.00412303 took 5.24604 ms
+[ICP] cloud 106 iter=1 converged=1 corr=14833 num large dist corr=217 rej corr=3212 |dt|=0.000141163 |dr|=0.000126385rad mean res=0.00415995 took 2.41031 ms
+[ICP] cloud 107 iter=1 converged=1 corr=14812 num large dist corr=273 rej corr=3168 |dt|=0.00044239 |dr|=9.11573e-05rad mean res=0.00422623 took 23.588 ms
+[ICP] cloud 108 iter=2 converged=1 corr=14805 num large dist corr=716 rej corr=3107 |dt|=0.000176057 |dr|=0.000588948rad mean res=0.00453537 took 36.8495 ms
+[ICP] cloud 109 iter=25 converged=1 corr=15311 num large dist corr=9581 rej corr=2996 |dt|=0.000550669 |dr|=5.32136e-05rad mean res=0.00575204 took 119.254 ms
+[ICP] cloud 110 iter=5 converged=1 corr=15680 num large dist corr=1957 rej corr=3490 |dt|=0.000903818 |dr|=8.47806e-05rad mean res=0.00470844 took 15.5316 ms
+[ICP] cloud 111 iter=21 converged=1 corr=16171 num large dist corr=8122 rej corr=3556 |dt|=0.000425863 |dr|=7.23662e-05rad mean res=0.00524887 took 112.26 ms
+[ICP] cloud 112 iter=14 converged=1 corr=16569 num large dist corr=6807 rej corr=3430 |dt|=0.000480709 |dr|=0.000297609rad mean res=0.00739489 took 51.7841 ms
+[Register Scan] New keyframe detected. 1/112 are keyframes.
+[Map] Rebuilt: 339 nodes, 2393 pts (2393 voxels) in 0.713785 ms
+[ICP] cloud 113 iter=15 converged=1 corr=18117 num large dist corr=1159 rej corr=3527 |dt|=0.000566797 |dr|=2.50107e-05rad mean res=0.0066696 took 85.6381 ms
+[ICP] cloud 114 iter=12 converged=1 corr=18735 num large dist corr=1707 rej corr=4081 |dt|=0.000797572 |dr|=6.14039e-05rad mean res=0.00601237 took 55.6948 ms
+[ICP] cloud 115 iter=12 converged=1 corr=18977 num large dist corr=3858 rej corr=3891 |dt|=0.000767178 |dr|=5.89666e-05rad mean res=0.00709839 took 40.0797 ms
+[Register Scan] New keyframe detected. 2/115 are keyframes.
+[Map] Rebuilt: 363 nodes, 2618 pts (2618 voxels) in 0.761756 ms
+[ICP] cloud 116 iter=17 converged=1 corr=20752 num large dist corr=262 rej corr=4401 |dt|=0.000517207 |dr|=2.76048e-05rad mean res=0.00677799 took 139.221 ms
+[ICP] cloud 117 iter=36 converged=1 corr=21412 num large dist corr=14483 rej corr=4723 |dt|=0.00048369 |dr|=5.76502e-05rad mean res=0.00700839 took 257.295 ms
+[Register Scan] New keyframe detected. 3/117 are keyframes.
+[Map] Rebuilt: 397 nodes, 2838 pts (2838 voxels) in 1.00534 ms
+[ICP] cloud 118 iter=7 converged=1 corr=20184 num large dist corr=27600 rej corr=5563 |dt|=0.000989156 |dr|=0.000162732rad mean res=0.00841811 took 70.6769 ms
+[Register Scan] New keyframe detected. 4/118 are keyframes.
+[Map] Rebuilt: 481 nodes, 3291 pts (3291 voxels) in 1.7913 ms
+[ICP] cloud 119 iter=12 converged=1 corr=24510 num large dist corr=107 rej corr=5891 |dt|=0.000666852 |dr|=1.2241e-05rad mean res=0.00945816 took 115.274 ms
+[Register Scan] New keyframe detected. 5/119 are keyframes.
+[Map] Rebuilt: 489 nodes, 3364 pts (3364 voxels) in 1.08133 ms
+[ICP] cloud 120 iter=12 converged=1 corr=25334 num large dist corr=322 rej corr=6085 |dt|=0.000935049 |dr|=8.07038e-05rad mean res=0.0107813 took 97.5246 ms
+[Register Scan] New keyframe detected. 6/120 are keyframes.
+[Map] Rebuilt: 503 nodes, 3477 pts (3477 voxels) in 1.10064 ms
+[ICP] cloud 121 iter=17 converged=1 corr=25688 num large dist corr=85 rej corr=5598 |dt|=0.000711758 |dr|=2.47434e-05rad mean res=0.011741 took 179.823 ms
+[Register Scan] New keyframe detected. 7/121 are keyframes.
+[Map] Rebuilt: 509 nodes, 3538 pts (3538 voxels) in 2.84499 ms
+[ICP] cloud 122 iter=31 converged=1 corr=27032 num large dist corr=18568 rej corr=6181 |dt|=0.000995254 |dr|=5.04941e-05rad mean res=0.0111721 took 343.258 ms
+[Register Scan] New keyframe detected. 8/122 are keyframes.
+[Map] Rebuilt: 521 nodes, 3694 pts (3694 voxels) in 1.18271 ms
+[ICP] cloud 123 iter=50 converged=0 corr=28921 num large dist corr=164119 rej corr=7133 |dt|=0.0101693 |dr|=0.000290851rad mean res=0.0143474 took 583.743 ms
+[Register Scan] New keyframe detected. 9/123 are keyframes.
+[Map] Rebuilt: 533 nodes, 3689 pts (3689 voxels) in 1.19503 ms
+[ICP] cloud 124 iter=28 converged=1 corr=28682 num large dist corr=19259 rej corr=6476 |dt|=0.000694565 |dr|=5.39449e-05rad mean res=0.0113437 took 359.791 ms
+[Register Scan] New keyframe detected. 10/124 are keyframes.
+[Map] Rebuilt: 569 nodes, 3933 pts (3933 voxels) in 3.2929 ms
+[ICP] cloud 125 iter=50 converged=0 corr=31171 num large dist corr=111121 rej corr=7434 |dt|=0.011626 |dr|=8.82367e-05rad mean res=0.0131284 took 648.429 ms
+[Register Scan] New keyframe detected. 11/125 are keyframes.
+[Map] Rebuilt: 559 nodes, 3893 pts (3893 voxels) in 1.28675 ms
+[ICP] cloud 126 iter=50 converged=0 corr=28359 num large dist corr=416584 rej corr=7321 |dt|=0.0032662 |dr|=4.35417e-05rad mean res=0.0130391 took 908.612 ms
+[Register Scan] New keyframe detected. 12/126 are keyframes.
+[Map] Rebuilt: 559 nodes, 3893 pts (3893 voxels) in 1.25974 ms
+[ICP] cloud 127 iter=50 converged=0 corr=29926 num large dist corr=429890 rej corr=7367 |dt|=0.0023531 |dr|=1.26144e-05rad mean res=0.0150974 took 807.655 ms
+[Register Scan] New keyframe detected. 13/127 are keyframes.
+[Map] Rebuilt: 567 nodes, 3890 pts (3890 voxels) in 1.26083 ms
+[ICP] cloud 128 iter=8 converged=1 corr=31132 num large dist corr=71048 rej corr=7558 |dt|=0.000956263 |dr|=0.000431622rad mean res=0.0157446 took 143.616 ms
+[Register Scan] New keyframe detected. 14/128 are keyframes.
+[Map] Rebuilt: 793 nodes, 5474 pts (5474 voxels) in 1.99008 ms
+[ICP] cloud 129 iter=36 converged=1 corr=40480 num large dist corr=906 rej corr=8989 |dt|=0.000495545 |dr|=4.56871e-05rad mean res=0.0116235 took 539.332 ms
+[Register Scan] New keyframe detected. 15/129 are keyframes.
+[Map] Rebuilt: 815 nodes, 5635 pts (5635 voxels) in 2.17336 ms
+[ICP] cloud 130 iter=31 converged=1 corr=37495 num large dist corr=133330 rej corr=6839 |dt|=0.000931379 |dr|=0.0003173rad mean res=0.0181561 took 561.006 ms
+[Register Scan] New keyframe detected. 16/130 are keyframes.
+[Map] Rebuilt: 957 nodes, 6620 pts (6620 voxels) in 2.26709 ms
+[ICP] cloud 131 iter=12 converged=1 corr=41961 num large dist corr=2128 rej corr=8881 |dt|=0.000995447 |dr|=2.54068e-05rad mean res=0.0170207 took 245.158 ms
+[Register Scan] New keyframe detected. 17/131 are keyframes.
+[Map] Rebuilt: 1037 nodes, 7286 pts (7286 voxels) in 2.38784 ms
+[ICP] cloud 132 iter=16 converged=1 corr=39879 num large dist corr=52141 rej corr=8226 |dt|=0.000970217 |dr|=8.18988e-06rad mean res=0.0150435 took 318.671 ms
+[Register Scan] New keyframe detected. 18/132 are keyframes.
+[Map] Rebuilt: 1131 nodes, 8076 pts (8076 voxels) in 5.98371 ms
+[ICP] cloud 133 iter=12 converged=1 corr=43059 num large dist corr=100 rej corr=8672 |dt|=0.000713216 |dr|=2.84399e-05rad mean res=0.0140359 took 248.392 ms
+[Register Scan] New keyframe detected. 19/133 are keyframes.
+[Map] Rebuilt: 1157 nodes, 8190 pts (8190 voxels) in 6.32625 ms
+[ICP] cloud 134 iter=22 converged=1 corr=39712 num large dist corr=103617 rej corr=8846 |dt|=0.00098385 |dr|=0.000388204rad mean res=0.0144904 took 476.178 ms
+[Register Scan] New keyframe detected. 20/134 are keyframes.
+[Map] Rebuilt: 1355 nodes, 9195 pts (9195 voxels) in 4.12612 ms
+[ICP] cloud 135 iter=50 converged=0 corr=44047 num large dist corr=102324 rej corr=10449 |dt|=0.00369971 |dr|=3.48581e-05rad mean res=0.015962 took 885.781 ms
+[Register Scan] New keyframe detected. 21/135 are keyframes.
+[Map] Rebuilt: 1345 nodes, 9190 pts (9190 voxels) in 3.17244 ms
+[ICP] cloud 136 iter=25 converged=1 corr=39884 num large dist corr=121914 rej corr=9441 |dt|=0.000893393 |dr|=0.00019484rad mean res=0.0140181 took 521.639 ms
+[Register Scan] New keyframe detected. 22/136 are keyframes.
+[Map] Rebuilt: 1473 nodes, 10215 pts (10215 voxels) in 3.93468 ms
+[ICP] cloud 137 iter=50 converged=0 corr=34936 num large dist corr=495118 rej corr=9770 |dt|=0.00122032 |dr|=0.000361586rad mean res=0.0151047 took 1193.7 ms
+[Register Scan] New keyframe detected. 23/137 are keyframes.
+[Map] Rebuilt: 1473 nodes, 10215 pts (10215 voxels) in 4.69848 ms
+[ICP] cloud 138 iter=4 converged=1 corr=31625 num large dist corr=31961 rej corr=8967 |dt|=0.000993662 |dr|=0.000375802rad mean res=0.0151722 took 101.574 ms
+[Register Scan] New keyframe detected. 24/138 are keyframes.
+[Map] Rebuilt: 1695 nodes, 11756 pts (11756 voxels) in 4.6079 ms
+[ICP] cloud 139 iter=26 converged=1 corr=42463 num large dist corr=82582 rej corr=10914 |dt|=0.000908269 |dr|=0.000673549rad mean res=0.0149276 took 596.323 ms
+[Register Scan] New keyframe detected. 25/139 are keyframes.
+[Map] Rebuilt: 1761 nodes, 12485 pts (12485 voxels) in 4.33372 ms
+[ICP] cloud 140 iter=50 converged=0 corr=40264 num large dist corr=204426 rej corr=7431 |dt|=0.0125786 |dr|=0.00297057rad mean res=0.0213372 took 1137.13 ms
+[Register Scan] New keyframe detected. 26/140 are keyframes.
+[Map] Rebuilt: 1767 nodes, 12478 pts (12478 voxels) in 6.50343 ms
+[ICP] cloud 141 iter=50 converged=0 corr=37329 num large dist corr=323273 rej corr=8988 |dt|=0.00332086 |dr|=0.000491906rad mean res=0.0204564 took 1134.75 ms
+[Register Scan] New keyframe detected. 27/141 are keyframes.
+[Map] Rebuilt: 1767 nodes, 12477 pts (12477 voxels) in 7.59629 ms
+[ICP] cloud 142 iter=6 converged=1 corr=23150 num large dist corr=103305 rej corr=6612 |dt|=0.000779981 |dr|=0.000176653rad mean res=0.0103611 took 168.75 ms
+[Register Scan] New keyframe detected. 28/142 are keyframes.
+[Map] Rebuilt: 2073 nodes, 14593 pts (14593 voxels) in 5.93679 ms
+[ICP] cloud 143 iter=7 converged=1 corr=40358 num large dist corr=493 rej corr=8351 |dt|=0.000567344 |dr|=5.42793e-05rad mean res=0.01301 took 156.961 ms
+[Register Scan] New keyframe detected. 29/143 are keyframes.
+[Map] Rebuilt: 2081 nodes, 14773 pts (14773 voxels) in 8.50548 ms
+[ICP] cloud 144 iter=30 converged=1 corr=39674 num large dist corr=36994 rej corr=6631 |dt|=0.00081412 |dr|=0.000278518rad mean res=0.0177535 took 614.442 ms
+[Register Scan] New keyframe detected. 30/144 are keyframes.
+[Map] Rebuilt: 2145 nodes, 15101 pts (15101 voxels) in 9.52514 ms
+[ICP] cloud 145 iter=50 converged=0 corr=31448 num large dist corr=297589 rej corr=6837 |dt|=0.00318005 |dr|=0.000523954rad mean res=0.025693 took 1008.86 ms
+[Register Scan] New keyframe detected. 31/145 are keyframes.
+[Map] Rebuilt: 2145 nodes, 15101 pts (15101 voxels) in 12.0122 ms
+[ICP] cloud 146 iter=50 converged=0 corr=30491 num large dist corr=306812 rej corr=6714 |dt|=0.0033428 |dr|=0.000537855rad mean res=0.0250537 took 1269.03 ms
+[Register Scan] New keyframe detected. 32/146 are keyframes.
+[Map] Rebuilt: 2145 nodes, 15101 pts (15101 voxels) in 8.13522 ms
+[ICP] cloud 147 iter=50 converged=0 corr=26436 num large dist corr=416184 rej corr=6749 |dt|=0.00145711 |dr|=0.00018009rad mean res=0.0190365 took 984.482 ms
+[Register Scan] New keyframe detected. 33/147 are keyframes.
+[Map] Rebuilt: 2145 nodes, 15101 pts (15101 voxels) in 5.90515 ms
+[ICP] cloud 148 iter=40 converged=1 corr=25410 num large dist corr=340709 rej corr=6416 |dt|=0.000950117 |dr|=0.000381577rad mean res=0.0181348 took 809.788 ms
+[Register Scan] New keyframe detected. 34/148 are keyframes.
+[Map] Rebuilt: 2367 nodes, 16472 pts (16472 voxels) in 7.06719 ms
+[ICP] cloud 149 iter=8 converged=1 corr=33593 num large dist corr=92 rej corr=6397 |dt|=0.000942188 |dr|=0.000180454rad mean res=0.015368 took 154.251 ms
+[Register Scan] New keyframe detected. 35/149 are keyframes.
+[Map] Rebuilt: 2407 nodes, 16628 pts (16628 voxels) in 7.52097 ms
+[ICP] cloud 150 iter=50 converged=0 corr=25445 num large dist corr=299580 rej corr=5480 |dt|=0.00206824 |dr|=0.000230869rad mean res=0.0240995 took 918.939 ms
+[Register Scan] New keyframe detected. 36/150 are keyframes.
+[Map] Rebuilt: 2407 nodes, 16628 pts (16628 voxels) in 10.3529 ms
+[ICP] cloud 151 iter=36 converged=1 corr=24961 num large dist corr=223190 rej corr=5164 |dt|=0.000819003 |dr|=5.49276e-05rad mean res=0.0233805 took 769.307 ms
+[Register Scan] New keyframe detected. 37/151 are keyframes.
+[Map] Rebuilt: 2549 nodes, 17684 pts (17684 voxels) in 10.3006 ms
+[ICP] cloud 152 iter=27 converged=1 corr=30734 num large dist corr=14812 rej corr=5351 |dt|=0.000982284 |dr|=0.000201615rad mean res=0.0189198 took 502.082 ms
+[Register Scan] New keyframe detected. 38/152 are keyframes.
+[Map] Rebuilt: 2601 nodes, 17885 pts (17885 voxels) in 7.93771 ms
+[ICP] cloud 153 iter=50 converged=0 corr=29055 num large dist corr=77999 rej corr=4250 |dt|=0.00173508 |dr|=0.000349721rad mean res=0.0234313 took 818.569 ms
+[Register Scan] New keyframe detected. 39/153 are keyframes.
+[Map] Rebuilt: 2571 nodes, 17859 pts (17859 voxels) in 9.0639 ms
+[ICP] cloud 154 iter=50 converged=0 corr=24735 num large dist corr=199443 rej corr=3602 |dt|=0.00614169 |dr|=5.77979e-05rad mean res=0.0396889 took 903.466 ms
+[Register Scan] New keyframe detected. 40/154 are keyframes.
+[Map] Rebuilt: 2563 nodes, 17820 pts (17820 voxels) in 9.60066 ms
+[ICP] cloud 155 iter=15 converged=1 corr=16015 num large dist corr=125879 rej corr=2851 |dt|=0.000925559 |dr|=0.000306358rad mean res=0.0268505 took 312.546 ms
+[Register Scan] New keyframe detected. 41/155 are keyframes.
+[Map] Rebuilt: 2751 nodes, 18990 pts (18990 voxels) in 11.3962 ms
+[ICP] cloud 156 iter=50 converged=0 corr=23376 num large dist corr=88404 rej corr=3533 |dt|=0.00519086 |dr|=9.51569e-05rad mean res=0.0274682 took 740.942 ms
+[Register Scan] New keyframe detected. 42/156 are keyframes.
+[Map] Rebuilt: 2725 nodes, 18968 pts (18968 voxels) in 8.40421 ms
+[ICP] cloud 157 iter=19 converged=1 corr=23763 num large dist corr=53276 rej corr=3333 |dt|=0.000664744 |dr|=3.86218e-05rad mean res=0.0311742 took 320.116 ms
+[Register Scan] New keyframe detected. 43/157 are keyframes.
+[Map] Rebuilt: 2811 nodes, 19545 pts (19545 voxels) in 8.47713 ms
+[ICP] cloud 158 iter=50 converged=0 corr=27434 num large dist corr=8633 rej corr=3193 |dt|=0.0111401 |dr|=0.000313026rad mean res=0.0303519 took 907.601 ms
+[Register Scan] New keyframe detected. 44/158 are keyframes.
+[Map] Rebuilt: 2811 nodes, 19511 pts (19511 voxels) in 10.2099 ms
+[ICP] cloud 159 iter=10 converged=1 corr=26746 num large dist corr=28220 rej corr=3036 |dt|=0.000884951 |dr|=8.69475e-05rad mean res=0.0357726 took 171.167 ms
+[Register Scan] New keyframe detected. 45/159 are keyframes.
+[Map] Rebuilt: 2917 nodes, 19987 pts (19987 voxels) in 7.49451 ms
+[ICP] cloud 160 iter=13 converged=1 corr=29620 num large dist corr=22 rej corr=3695 |dt|=0.000956199 |dr|=6.12372e-05rad mean res=0.0267034 took 210.809 ms
+[Register Scan] New keyframe detected. 46/160 are keyframes.
+[Map] Rebuilt: 2947 nodes, 20048 pts (20048 voxels) in 8.21133 ms
+[ICP] cloud 161 iter=44 converged=1 corr=30063 num large dist corr=1597 rej corr=3722 |dt|=0.000913359 |dr|=7.35701e-05rad mean res=0.0257701 took 839.094 ms
+[Register Scan] New keyframe detected. 47/161 are keyframes.
+[Map] Rebuilt: 2901 nodes, 20098 pts (20098 voxels) in 10.6079 ms
+[ICP] cloud 162 iter=18 converged=1 corr=30262 num large dist corr=17 rej corr=3226 |dt|=0.000858772 |dr|=5.65581e-05rad mean res=0.0280086 took 345.229 ms
+[Register Scan] New keyframe detected. 48/162 are keyframes.
+[Map] Rebuilt: 2923 nodes, 20109 pts (20109 voxels) in 8.60144 ms
+[ICP] cloud 163 iter=50 converged=0 corr=29379 num large dist corr=130144 rej corr=3162 |dt|=0.00375455 |dr|=0.00012155rad mean res=0.0354401 took 1015.74 ms
+[Register Scan] New keyframe detected. 49/163 are keyframes.
+[Map] Rebuilt: 2933 nodes, 20034 pts (20034 voxels) in 8.03285 ms
+[ICP] cloud 164 iter=43 converged=1 corr=29510 num large dist corr=161149 rej corr=4133 |dt|=0.000927959 |dr|=0.000146323rad mean res=0.0325752 took 988.306 ms
+[Register Scan] New keyframe detected. 50/164 are keyframes.
+[Map] Rebuilt: 2989 nodes, 20612 pts (20612 voxels) in 10.7029 ms
