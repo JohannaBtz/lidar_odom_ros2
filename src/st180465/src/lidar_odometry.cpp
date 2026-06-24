@@ -37,6 +37,56 @@ KDTree LidarOdometry::computeTreeAndNormals(const PointCloud & cloud)
     return result;
 }
 
+static inline VoxelKey toVoxelKey(const Eigen::Vector3f & p, float voxel_size)
+{
+    return { static_cast<int32_t>(std::floor(p.x() / voxel_size)),
+             static_cast<int32_t>(std::floor(p.y() / voxel_size)),
+             static_cast<int32_t>(std::floor(p.z() / voxel_size)) };
+}
+
+void LidarOdometry::mergeIntoMap(const PointCloud & scan, const Eigen::Isometry3d & pose)
+{
+    for (const auto & raw_pt : scan) {
+        Eigen::Vector3f p_f = (pose * raw_pt.head<3>().cast<double>()).cast<float>();
+        auto & cell = map_voxels_[toVoxelKey(p_f, cfg_.map_voxel_size)];
+        cell.sum   += p_f;
+        cell.count += 1;
+    }
+}
+
+void LidarOdometry::pruneMap(const Eigen::Vector3d & center)
+{
+    const float r2 = cfg_.map_local_radius * cfg_.map_local_radius;
+    const Eigen::Vector3f c = center.cast<float>();
+    for (auto it = map_voxels_.begin(); it != map_voxels_.end(); ) {
+        Eigen::Vector3f mean = it->second.sum / static_cast<float>(it->second.count);
+        if ((mean - c).squaredNorm() > r2) it = map_voxels_.erase(it);
+        else ++it;
+    }
+}
+
+void LidarOdometry::rebuildMapTree()
+{
+    PointCloud flat;
+    flat.reserve(map_voxels_.size());
+    for (const auto & [key, cell] : map_voxels_) {
+        Eigen::Vector3f mean = cell.sum / static_cast<float>(cell.count);
+        flat.emplace_back(mean.x(), mean.y(), mean.z(), 0.0f);
+    }
+    local_map_cloud_ = std::move(flat);
+
+    auto t_start = std::chrono::steady_clock::now();
+    local_map_tree_ = computeTreeAndNormals(local_map_cloud_);
+    auto t_end = std::chrono::steady_clock::now();
+
+    double ms = std::chrono::duration<double, std::milli>(t_end - t_start).count();
+    std::ostringstream oss;
+    oss << "[Map] Rebuilt: " << local_map_tree_.nodeCount() << " nodes, "
+        << local_map_cloud_.size() << " pts (" << map_voxels_.size() << " voxels) in "
+        << ms << " ms\n";
+    log(oss.str());
+}
+
 
 // ---- Step 3: registerScan ----------------------------------------
 RegistrationResult LidarOdometry::registerScan(const PointCloud & cloud)
@@ -45,6 +95,9 @@ RegistrationResult LidarOdometry::registerScan(const PointCloud & cloud)
     RegistrationResult result;
 
     if (!initialized_) {
+        mergeIntoMap(cloud, current_pose_);
+        rebuildMapTree();
+
         auto t_start = std::chrono::steady_clock::now();
         auto tree = computeTreeAndNormals(cloud);
         auto t_end = std::chrono::steady_clock::now();
@@ -66,11 +119,15 @@ RegistrationResult LidarOdometry::registerScan(const PointCloud & cloud)
         return result;
     }
 
-    Eigen::Isometry3d guess = last_keyframe_pose_.inverse() * current_pose_;
-    ICPResult icp_res = icpPointToPlane(cloud, keyframe_cloud_, keyframe_tree_, guess);
+    Eigen::Isometry3d guess = current_pose_;   // map is in world frame already
+    ICPResult icp_res = icpPointToPlane(cloud, local_map_cloud_, local_map_tree_, guess);
 
-    current_pose_ = last_keyframe_pose_ * icp_res.transform;
+    current_pose_ = icp_res.transform;          // ICP result IS the world pose now
     result.pose = current_pose_;
+
+    if (icp_res.converged) {
+        mergeIntoMap(cloud, current_pose_);     // cheap, every scan
+    }
 
     if (isNewKeyframe(current_pose_, last_keyframe_pose_,
                       cfg_.keyframe_translation_threshold,
@@ -87,28 +144,17 @@ RegistrationResult LidarOdometry::registerScan(const PointCloud & cloud)
         keyframes_++;
         frames_since_last_keyframe_ = 0;
 
-         {
+        {
             std::ostringstream oss;
             oss << "[Register Scan] New keyframe detected. " << keyframes_ << "/" << nr_point_clouds_ << " are keyframes.\n";
             log(oss.str());
         }
 
-        keyframe_cloud_ = cloud;
-
-        auto t_start = std::chrono::steady_clock::now();
-        keyframe_tree_ = computeTreeAndNormals(keyframe_cloud_);
-        auto t_end = std::chrono::steady_clock::now();
-
-        double ms = std::chrono::duration<double, std::milli>(t_end - t_start).count();
-        {
-            std::ostringstream oss;
-            oss << "[KDTree] Built with " << keyframe_tree_.nodeCount()
-                    << " nodes for cloud of " << cloud.size() << " pts in "
-                    << ms << " ms\n";
-            log(oss.str());
-        }
+        pruneMap(current_pose_.translation());  // expensive ops only at keyframe cadence
+        rebuildMapTree();
 
         last_keyframe_pose_ = current_pose_;
+
     } else {
         result.new_keyframe = false;
         frames_since_last_keyframe_++;

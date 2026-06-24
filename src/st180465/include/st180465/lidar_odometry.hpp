@@ -28,6 +28,10 @@ struct LidarOdometryConfig {
     double max_keyframe_residual             = 0.5;
     int    max_frames_threshold              = 30;
     float  icp_outlier_mad_multiplier        = 3.0;
+
+    // map
+    float  map_voxel_size                    = 0.15;   // meters
+    float  map_local_radius                  = 40.0;   // meters
 };
 
 struct RegistrationResult {
@@ -43,6 +47,24 @@ struct ICPResult {
     double mean_residual;
     bool converged;
 };
+
+// ------------------------------------------------------------------
+// Scan to Map
+// ------------------------------------------------------------------
+
+struct VoxelKey {
+    int32_t x, y, z;
+    bool operator==(const VoxelKey& o) const { return x==o.x && y==o.y && z==o.z; }
+};
+struct VoxelKeyHash {
+    std::size_t operator()(const VoxelKey& k) const noexcept {
+        return static_cast<std::size_t>(
+            (static_cast<int64_t>(k.x) * 73856093) ^
+            (static_cast<int64_t>(k.y) * 19349663) ^
+            (static_cast<int64_t>(k.z) * 83492791));   // Teschner et al. spatial hash
+    }
+};
+struct VoxelAccumulator { Eigen::Vector3f sum = Eigen::Vector3f::Zero(); int count = 0; };
 
 class LidarOdometry {
 public:
@@ -62,6 +84,14 @@ private:
                                       const PointCloud & target,
                                       const KDTree     & target_tree,
                                       const Eigen::Isometry3d & initial_guess = Eigen::Isometry3d::Identity());
+    void mergeIntoMap(const PointCloud & scan, const Eigen::Isometry3d & pose);
+    void pruneMap(const Eigen::Vector3d & center);
+    void rebuildMapTree();
+                                      
+    PointCloud local_map_cloud_;
+    KDTree     local_map_tree_;
+    std::unordered_map<VoxelKey, VoxelAccumulator, VoxelKeyHash> map_voxels_;
+
     void              log(const std::string & message);
 
     LidarOdometryConfig cfg_;
@@ -75,3 +105,4 @@ private:
     std::ofstream       log_file_;
     int                 frames_since_last_keyframe_ = 0;
 };
+

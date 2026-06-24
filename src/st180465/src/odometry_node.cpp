@@ -51,6 +51,8 @@ public:
     cfg.max_keyframe_residual          = this->declare_parameter("max_keyframe_residual",          0.05);
     cfg.icp_outlier_mad_multiplier     = this->declare_parameter("icp_outlier_mad_multiplier",     3.0);
     cfg.max_frames_threshold = this->declare_parameter("max_frames_threshold", 30);
+    cfg.map_voxel_size                    = this->declare_parameter("map_voxel_size",               0.15);
+    cfg.map_local_radius                  = this->declare_parameter("map_local_radius",             40.0);   
 
     lidar_odometry_ = LidarOdometry(cfg);
     lidar_odometry_.initializeLogging("icp_log.txt");
