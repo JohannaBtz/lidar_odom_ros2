@@ -16,19 +16,19 @@ odometry_node:
     normal_k_neighbors: 25
 
     # ICP
-    icp_max_iterations: 25
+    icp_max_iterations: 50
     icp_max_correspondence_dist: 0.3
-    icp_convergence_translation: 1.0e-4
+    icp_convergence_translation: 1.0e-5
     icp_convergence_rotation: 1.0e-3
     icp_normal_angle_threshold_deg: 45.0 # not used
     icp_outlier_dist_threshold: 2.5 # median multiplier
     icp_outlier_mad_multiplier: 3.0
     
     # Keyframe selection
-    keyframe_translation_threshold: 0.3 # in meters, reduced from 0.
-    keyframe_rotation_threshold_deg: 1.0
+    keyframe_translation_threshold: 0.5 # in meters, reduced from 0.
+    keyframe_rotation_threshold_deg: 5.0
     min_keyframe_correspondences: 10000
-    max_keyframe_residual: 0.005
+    max_keyframe_residual: 0.007
     max_frames_threshold: 15 # max frames between keyframes, added to ensure regular keyframes even if motion is small
 
     # Frames

@@ -169,21 +169,13 @@ bool isNewKeyframe(const Eigen::Isometry3d& current_pose,
     Eigen::Matrix3d R = current_pose.linear() * last_kf_pose.linear().transpose();
     double rot = Eigen::AngleAxisd(R).angle() * 180.0 / M_PI;
 
-    bool translation_ok = trans > trans_threshold;
-    bool rotation_ok    = rot > rot_threshold_deg;
-    bool forced_by_time = frames_since_last_keyframe >= max_frames_threshold;
-    bool min_interval_ok = frames_since_last_keyframe > 0.5 * max_frames_threshold;
+    bool significant_motion = trans > trans_threshold ||  rot > rot_threshold_deg;
 
-    // Adaptive residual threshold: strict when fresh, lenient when old
-    float age_ratio = std::min(1.0f, static_cast<float>(frames_since_last_keyframe) / max_frames_threshold);
-    float max_allowed_residual = max_keyframe_residual * age_ratio;
+    bool quality_degrading =
+       icp_num_correspondences < 12000
+    || icp_mean_residual > max_keyframe_residual;
 
-    bool quality_good = icp_converged 
-                     && icp_num_correspondences > min_keyframe_correspondences
-                     && icp_mean_residual < max_allowed_residual;
-
-    bool keyframe = ((translation_ok || rotation_ok) && min_interval_ok && quality_good) 
-                 || (forced_by_time && icp_converged && icp_mean_residual < max_allowed_residual);
+    bool keyframe = significant_motion || quality_degrading;
 
     if (keyframe) {
         // ---- open fresh CSV on first keyframe call in this program run ----
@@ -193,7 +185,7 @@ bool isNewKeyframe(const Eigen::Isometry3d& current_pose,
         if (!initialized) {
             file.open("kf_metrics.csv", std::ios::out | std::ios::trunc);
             if (file.is_open()) {
-                file << "cloud_id,trans,rot_deg,trans_threshold,rot_threshold_deg,icp_converged,icp_corr,icp_mean_residual,min_corr,max_residual,frames_elapsed,forced_by_time,age_ratio,max_allowed_residual,quality_good\n";
+                file << "cloud_id,significant motion, translation, rotation, quality degrading, icp mean residual \n";
                 file.flush();
             } else {
                 std::cerr << "Warning: Could not open CSV file: kf_metrics.csv\n";
@@ -203,11 +195,7 @@ bool isNewKeyframe(const Eigen::Isometry3d& current_pose,
 
         if (file.is_open()) {
             std::ostringstream oss;
-            oss << cloud_id << "," << trans << "," << rot << "," << trans_threshold << "," << rot_threshold_deg
-                << "," << icp_converged << "," << icp_num_correspondences << "," << icp_mean_residual
-                << "," << min_keyframe_correspondences << "," << max_keyframe_residual
-                << "," << frames_since_last_keyframe << "," << forced_by_time
-                << "," << age_ratio << "," << max_allowed_residual << "," << quality_good << "\n";
+            oss << cloud_id << "," << significant_motion << "," << trans << "," << rot << "," << quality_degrading << "," << icp_mean_residual << "\n";
             file << oss.str();
             file.flush();
         }
