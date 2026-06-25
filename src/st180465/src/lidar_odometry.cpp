@@ -58,12 +58,19 @@ void LidarOdometry::pruneMap(const Eigen::Vector3d & center)
 {
     const float r2 = cfg_.map_local_radius * cfg_.map_local_radius;
     const Eigen::Vector3f c = center.cast<float>();
+    std::size_t erased = 0;
+
     for (auto it = map_voxels_.begin(); it != map_voxels_.end(); ) {
         Eigen::Vector3f mean = it->second.sum / static_cast<float>(it->second.count);
-        if ((mean - c).squaredNorm() > r2) it = map_voxels_.erase(it);
+        if ((mean - c).squaredNorm() > r2) { it = map_voxels_.erase(it); ++erased; }
         else ++it;
     }
+
+    std::ostringstream oss;
+    oss << "[Prune] erased " << erased << " / " << (map_voxels_.size() + erased) << " voxels\n";
+    log(oss.str());
 }
+
 
 void LidarOdometry::rebuildMapTree()
 {
@@ -176,13 +183,22 @@ RegistrationResult LidarOdometry::registerScan(const PointCloud & cloud)
     //   5. apply update, check convergence
 
 ICPResult LidarOdometry::icpPointToPlane(
-    const PointCloud & source,
+    const PointCloud & source_full,
     const PointCloud & target,
     const KDTree & target_tree,
     const Eigen::Isometry3d & initial_guess)   
 {
-    const float  max_normal_angle   = cfg_.icp_normal_angle_threshold_deg;
     const double convergence_thresh = 1e-6;
+
+    constexpr std::size_t kMaxSourcePoints = cfg_.icp_max_correspondence_points; 
+    PointCloud source;
+    if (source_full.size() > kMaxSourcePoints) {
+        source.reserve(kMaxSourcePoints);
+        std::sample(source_full.begin(), source_full.end(),
+                    std::back_inserter(source), kMaxSourcePoints, rng_);
+    } else {
+        source = source_full;
+    }
 
     // accumulated transform (starts at identity each call)
     Eigen::Isometry3d T = initial_guess;

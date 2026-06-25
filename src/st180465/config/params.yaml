@@ -23,10 +23,11 @@ odometry_node:
     icp_normal_angle_threshold_deg: 45.0 # not used
     icp_outlier_dist_threshold: 2.5 # median multiplier
     icp_outlier_mad_multiplier: 3.0
+    icp_max_correspondence_points: 6000 # maximum number of points to use for ICP, added to limit computation time
     
     # Scan to map ICP
     map_voxel_size: 0.25   # meters
-    map_local_radius: 15.0   # meters
+    map_local_radius: 10.0   # meters
     # Keyframe selection
     keyframe_translation_threshold: 0.5 # in meters, reduced from 0.
     keyframe_rotation_threshold_deg: 5.0

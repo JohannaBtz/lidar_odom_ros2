@@ -171,9 +171,7 @@ bool isNewKeyframe(const Eigen::Isometry3d& current_pose,
 
     bool significant_motion = trans > trans_threshold ||  rot > rot_threshold_deg;
 
-    bool quality_degrading =
-       icp_num_correspondences < 12000
-    || icp_mean_residual > max_keyframe_residual;
+    bool quality_degrading = icp_mean_residual > max_keyframe_residual;
 
     bool keyframe = significant_motion || quality_degrading;
 

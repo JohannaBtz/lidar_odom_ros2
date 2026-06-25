@@ -45,6 +45,7 @@ public:
     cfg.icp_convergence_rotation       = this->declare_parameter("icp_convergence_rotation",         1.0e-5);
     cfg.icp_normal_angle_threshold_deg = this->declare_parameter("icp_normal_angle_threshold_deg",   45.0);
     cfg.icp_outlier_dist_threshold     = this->declare_parameter("icp_outlier_dist_threshold",       2.0);
+    cfg.icp_max_correspondence_points        = this->declare_parameter("icp_max_correspondence_points",    6000);
     cfg.keyframe_translation_threshold = this->declare_parameter("keyframe_translation_threshold", 0.05);
     cfg.keyframe_rotation_threshold_deg = this->declare_parameter("keyframe_rotation_threshold_deg", 5.0);
     cfg.min_keyframe_correspondences   = this->declare_parameter("min_keyframe_correspondences",   1000);

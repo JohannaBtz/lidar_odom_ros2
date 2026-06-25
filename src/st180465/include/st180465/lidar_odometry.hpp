@@ -5,6 +5,8 @@
 #include <Eigen/Eigenvalues>
 #include <vector>
 #include <fstream>
+#include <random>
+#include <algorithm>
 
 // ------------------------------------------------------------------
 // LidarOdometry
@@ -23,6 +25,8 @@ struct LidarOdometryConfig {
     double icp_outlier_dist_threshold        = 2.0;
     double keyframe_translation_threshold    = 0.5;   // meters
     double keyframe_rotation_threshold_deg   = 5.0;   // degrees
+    double icp_max_correspondence_points     = 6000;
+
     // Keyframe quality thresholds
     int    min_keyframe_correspondences      = 20;
     double max_keyframe_residual             = 0.5;
@@ -104,5 +108,6 @@ private:
     int                 nr_point_clouds_ = 0;
     std::ofstream       log_file_;
     int                 frames_since_last_keyframe_ = 0;
+    std::mt19937 rng_{12345};
 };
 
