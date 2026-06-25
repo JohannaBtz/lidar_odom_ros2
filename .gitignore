@@ -53,5 +53,5 @@ src/st180465/src/odometry_node.cpp
 frames_*.gv
 frames_*.pdf
 dataset2*
-kf_metrics.csv
-icp_log.txt
+*.csv
+*cp_log*.txt
