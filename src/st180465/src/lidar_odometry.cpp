@@ -190,7 +190,7 @@ ICPResult LidarOdometry::icpPointToPlane(
 {
     const double convergence_thresh = 1e-6;
 
-    constexpr std::size_t kMaxSourcePoints = cfg_.icp_max_correspondence_points; 
+    const std::size_t kMaxSourcePoints = cfg_.icp_max_correspondence_points; 
     PointCloud source;
     if (source_full.size() > kMaxSourcePoints) {
         source.reserve(kMaxSourcePoints);
@@ -209,7 +209,6 @@ ICPResult LidarOdometry::icpPointToPlane(
     double last_r_norm = 0.0;
     bool converged = false;
     int total_iterations = 0;
-    int num_large_dist_corrs = 0;
 
     auto t_total_start = std::chrono::steady_clock::now();
     for (int iter = 0; iter < cfg_.icp_max_iterations; ++iter) {
@@ -249,7 +248,6 @@ ICPResult LidarOdometry::icpPointToPlane(
                     continue;
                 }
                 if (dist_sq > cfg_.icp_max_correspondence_dist * cfg_.icp_max_correspondence_dist) {
-                    num_large_dist_corrs++;
                     continue;
                 }
 
@@ -370,7 +368,6 @@ ICPResult LidarOdometry::icpPointToPlane(
             << " iter=" << total_iterations
             << " converged=" << converged
             << " corr=" << last_num_correspondences
-            << " num large dist corr=" << num_large_dist_corrs
             << " rej corr=" << last_num_rejected_correspondences
             << " |dt|=" << last_t_norm
             << " |dr|=" << last_r_norm << "rad"
