@@ -44,7 +44,7 @@ static inline VoxelKey toVoxelKey(const Eigen::Vector3f & p, float voxel_size)
 }
 
 // Explain 1
-// 1. Map representation: An hash map from 3D grid cell → running point statistics, i.e. a sparse voxel grid.
+// 1. Map representation: An hash map from 3D grid cell with running point statistics
 // A map point only starts to exist once a point is present in that voxel.
 
 // Points get transformed into world frame by the current pose estimate
