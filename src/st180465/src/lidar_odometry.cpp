@@ -10,7 +10,6 @@ struct Correspondence {
     double residual;
 };
 
-// ---- Logging helpers -----------------------------------------------
 void LidarOdometry::initializeLogging(const std::string & log_file_path)
 {
     log_file_.open(log_file_path, std::ios::out | std::ios::trunc);
@@ -44,6 +43,14 @@ static inline VoxelKey toVoxelKey(const Eigen::Vector3f & p, float voxel_size)
              static_cast<int32_t>(std::floor(p.z() / voxel_size)) };
 }
 
+// Explain 1
+// 1. Map representation: An hash map from 3D grid cell → running point statistics, i.e. a sparse voxel grid.
+// A map point only starts to exist once a point is present in that voxel.
+
+// Points get transformed into world frame by the current pose estimate
+// This means that map quality is coupled to odometry quality
+// The voxel mean (sum/count) is what eventually becomes a point in local_map_cloud_, 
+// which decouples map density from raw scan density.
 void LidarOdometry::mergeIntoMap(const PointCloud & scan, const Eigen::Isometry3d & pose)
 {
     for (const auto & raw_pt : scan) {
@@ -126,11 +133,17 @@ RegistrationResult LidarOdometry::registerScan(const PointCloud & cloud)
         return result;
     }
 
+    // Explain 2:
+    // After initialization,every subsequent scan is registered against the local_map.
+    // There is no delta composition step, since ICP is solving directly in world frame against the world-frame map.
     Eigen::Isometry3d guess = current_pose_;   // map is in world frame already
     ICPResult icp_res = icpPointToPlane(cloud, local_map_cloud_, local_map_tree_, guess);
-
     current_pose_ = icp_res.transform;          // ICP result IS the world pose now
+
     result.pose = current_pose_;
+
+    // Explain 3:
+    // A scan only contributes to the map if ICP either fully converged or hit a "good enough" 
 
     const bool good_enough =
     icp_res.num_correspondences >= cfg_.min_keyframe_correspondences &&
@@ -139,6 +152,12 @@ RegistrationResult LidarOdometry::registerScan(const PointCloud & cloud)
     if (icp_res.converged || good_enough) {
         mergeIntoMap(cloud, current_pose_);
     }
+
+    // Explain 4: Prune the map to maintain locality
+    // Merging into the hash map is relatively cheap
+    // Pruning + rebuilding the KDTree is not. Pruning requires calculating the mean of each voxel.
+    // Rebuilding: full hash map traversal + mean recomputation + full KDTree construction + per-leaf PCA
+    // I reused the isNewKeyframe() function to gate the expensive operations
 
     if (isNewKeyframe(current_pose_, last_keyframe_pose_,
                       cfg_.keyframe_translation_threshold,
